@@ -1,0 +1,616 @@
+"""Real loopback HTTP and Chromium checks. No compiler or external service."""
+
+import os
+from pathlib import Path
+import re
+import socket
+import threading
+import time
+from urllib.parse import urlsplit
+from uuid import uuid4
+
+from playwright.sync_api import expect, sync_playwright
+import pytest
+import uvicorn
+
+from optilearn.store import PracticeStore
+from optilearn.web import app
+
+ROOT = Path(__file__).resolve().parents[1]
+pytestmark = pytest.mark.browser
+
+
+@pytest.fixture(scope="module")
+def origin(tmp_path_factory):
+    app.state.store = PracticeStore(tmp_path_factory.mktemp("lab") / "practice.sqlite3")
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        server = uvicorn.Server(uvicorn.Config(app, log_level="warning"))
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
+        thread.start()
+        try:
+            deadline = time.monotonic() + 10
+            while not server.started:
+                if not thread.is_alive() or time.monotonic() >= deadline:
+                    pytest.fail("Loopback server failed to start")
+                time.sleep(0.01)
+            yield f"http://127.0.0.1:{sock.getsockname()[1]}"
+        finally:
+            server.should_exit = True
+            thread.join(timeout=5)
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        yield browser
+        browser.close()
+
+
+@pytest.fixture
+def page(browser, origin):
+    tab = browser.new_context(base_url=origin, reduced_motion="reduce").new_page()
+    tab.set_default_timeout(5000)
+    errors = []
+    tab.on("pageerror", lambda exc: errors.append(str(exc)))
+    yield tab
+    tab.context.close()
+    assert not errors
+
+
+def test_initial_payload_is_public_material_only(page, origin):
+    responses = []
+    page.on("response", responses.append)
+    document = page.goto("/")
+    assert document.status == 200
+    assert "form-action 'none'" in document.headers["content-security-policy"]
+    assert page.locator("main").get_attribute("data-mission") == "sensor-a-v1"
+    expect(page.get_by_role("heading", name="Sensor calibration")).to_be_visible()
+    expect(page.locator("#choice")).to_be_visible()
+    expect(page.locator("input:checked")).to_have_count(0)
+    assert page.get_by_role("radio").count() == 12
+    cookie, = page.context.cookies()
+    assert cookie["httpOnly"] and cookie["sameSite"] == "Strict"
+    assert document.headers["cache-control"] == "no-store"
+    assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+
+    # Inspect the actual response bodies, including hidden markup and JS.
+    paths = {"/", "/static/lab.css", "/static/sensor.svg", "/static/mission.js", "/static/mark.svg"}
+    for response in responses:
+        assert response.url.startswith(origin + "/")
+        assert urlsplit(response.url).path in paths
+        assert response.status == 200
+        payload = response.text().lower()
+        assert not re.search(r"4\s*,\s*(5\s*,\s*6|7\s*,\s*8)", payload)
+        for private in ("verdict", "first_divergence", "correct_answer", "sensor-b-v1",
+                        "caching is valid", "is safe", "is unsafe", "counterexample"):
+            assert private not in payload
+    assert page.locator("script:not([src])").count() == 0
+    assert page.request.get("/docs/MISSIONS.md").status == 404
+    assert page.request.get("/openapi.json").status == 404
+
+
+def test_c_source_matches_listing_and_includes(page):
+    page.goto("/")
+    page.locator("summary").click()
+    source = "\n\n".join(page.locator(".source pre code").all_text_contents())
+    assert source == (ROOT / "optilearn/sensor.c").read_text().strip()
+    includes, loops = source.split("\n\n", maxsplit=1)
+    assert includes == "#include <stddef.h>\n#include <stdint.h>"
+    # The project can also be tested without the local authoring brief.
+    master = ROOT / "docs/OPTILEARN.md"
+    if master.exists():
+        assert loops in master.read_text()
+    assert "const uint32_t cached = *factor;" in loops
+    assert page.locator(".line.changed").count() == 4
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1024, 768), (390, 844), (320, 568)])
+def test_layout(page, width, height):
+    page.set_viewport_size({"width": width, "height": height})
+    page.goto("/")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    code = page.locator(".source").bounding_box()
+    memory = page.locator(".memory").bounding_box()
+    action = page.get_by_role("button", name="Confirm prediction").bounding_box()
+    assert memory["y"] >= code["y"] + code["height"]
+    if width >= 1024:
+        assert action["x"] >= code["x"] + code["width"]
+        assert action["y"] + action["height"] <= height
+    else:
+        assert action["y"] >= memory["y"] + memory["height"]
+    if width >= 390:
+        assert page.locator(".listing > pre").evaluate_all(
+            "nodes => nodes.every(el => el.scrollWidth <= el.clientWidth)"
+        )
+    if os.getenv("OPTILEARN_CAPTURE") == "1" and width >= 390:
+        page.screenshot(path=ROOT / f"docs/evidence/p13-prediction-{width}.png", full_page=width == 390)
+
+
+def test_keyboard_guide_memory_and_prediction(page):
+    page.goto("/")
+    press = page.keyboard.press
+    press("Tab")
+    expect(page.locator(".skip")).to_be_focused()
+    press("Tab")
+    press("Enter")
+    expect(page.get_by_role("dialog")).to_be_visible()
+    press("Escape")
+    expect(page.locator("#guide-open")).to_be_focused()
+    press("Tab")
+    press("Enter")
+    expect(page.locator("details pre")).to_be_visible()
+    for control in (".listing:first-child > pre", ".listing:last-child > pre", "#view-toggle"):
+        press("Tab")
+        expect(page.locator(control)).to_be_focused()
+    press("Enter")
+    expect(page.locator("#diagram")).to_be_hidden()
+    expect(page.locator("#text-view")).to_contain_text("[2, 3, 4] (n = 3)")
+    press("Enter")
+    expect(page.locator("#diagram")).to_be_visible()
+    press("Tab")
+    press("ArrowDown")
+    press("Tab")
+    press("Space")
+    press("Tab")
+    press("ArrowDown")
+    press("Tab")
+    page.keyboard.type("A write might change the reading.")
+    press("Tab")
+    press("Enter")
+    expect(page.locator("#question")).to_be_focused()
+    expect(page.locator("#first")).to_contain_text("Unsafe · Faster · Confidence 2/5")
+    press("Tab")
+    expect(page.locator("[value=keep]")).to_be_focused()
+    press("Tab")
+    press("Enter")
+    expect(page.locator("[value=Unsafe]")).to_be_focused()
+    press("ArrowLeft")
+    press("Tab")
+    press("ArrowRight")
+    press("Tab")
+    press("ArrowRight")
+    press("Tab")
+    page.keyboard.type("Only the array changes.")
+    press("Tab")
+    press("Enter")
+    expect(page.locator("#trace-heading")).to_be_focused()
+    expect(page.locator("#first")).to_contain_text("A write might change the reading.")
+    expect(page.locator("#revised")).to_contain_text("Safe · Similar · Confidence 3/5")
+    expect(page.locator("#revised")).to_contain_text("Only the array changes.")
+    expect(page.locator(".example:visible .iteration")).to_have_count(3)
+    expect(page.locator(".outputs:visible")).to_contain_text("[4, 5, 6]")
+    press("Tab")
+    expect(page.get_by_label("Three readings", exact=True)).to_be_focused()
+    press("Tab")
+    press("ArrowRight")
+    expect(page.locator(".iteration:visible")).to_contain_text("Index 1 · Writes match")
+    press("Tab")
+    expect(page.locator("[value=finish]")).to_be_focused()
+    press("Enter")
+    expect(page.locator("#question")).to_have_text("Debrief")
+    expect(page.locator("#first")).to_contain_text("Unsafe · Faster · Confidence 2/5")
+    expect(page.locator("#prediction")).to_contain_text("Safe for every permitted input")
+    press("Tab")
+    expect(page.locator("[value=next]")).to_be_focused()
+    press("Enter")
+    expect(page.locator("#objective")).to_be_focused()
+    expect(page.locator("main")).to_have_attribute("data-mission", "sensor-b-v1")
+    for _ in range(4):
+        press("Tab")
+    expect(page.locator("#view-toggle")).to_be_focused()
+    press("Enter")
+    expect(page.locator("#text-view")).to_contain_text("points to the same cell")
+    press("Tab")
+    press("ArrowRight")
+    press("Tab")
+    press("Space")
+    press("Tab")
+    press("Space")
+    press("Tab")
+    page.keyboard.type("The factor shares a cell.")
+    press("Tab")
+    press("Enter")
+    expect(page.locator("#question")).to_be_focused()
+    expect(page.locator("#first")).to_contain_text("Unsafe")
+    press("Tab")
+    press("Enter")
+    expect(page.locator("#trace-heading")).to_be_focused()
+    press("Tab")
+    press("ArrowRight")
+    expect(page.locator(".outputs:visible")).to_contain_text("Both finish at [4]")
+    expect(page.locator("#trace-update")).to_contain_text("no later read")
+    press("ArrowRight")
+    expect(page.locator(".outputs:visible")).to_contain_text("Both finish at []")
+    expect(page.locator(".iteration:visible")).to_have_count(0)
+    press("ArrowLeft")
+    press("ArrowLeft")
+    press("Tab")
+    press("ArrowRight")
+    expect(page.locator("#trace-update")).to_contain_text("Index 1 · First difference")
+    press("Tab")
+    press("Enter")
+    expect(page.locator("#objective")).to_have_text("Decision summary")
+    for letter in ("A", "B"):
+        press("Tab")
+        expect(page.locator(f'[aria-labelledby=result-{letter}] summary')).to_be_focused()
+        press("Enter")
+        press("Enter")
+    press("Tab")
+    expect(page.locator("#rule")).to_be_focused()
+    page.keyboard.type("Check for writes that affect later reads.")
+    press("Tab")
+    press("Enter")
+    expect(page.locator("#own-rule")).to_contain_text("Check for writes")
+    expect(page.locator("#question")).to_be_focused()
+    press("Tab")
+    press("Enter")
+    expect(page.locator("#question")).to_have_text("Your prediction")
+    expect(page.locator("main")).to_have_attribute("data-mission", "sensor-a-v1")
+    expect(page.locator("input:checked")).to_have_count(0)
+    expect(page.locator("textarea")).to_have_value("")
+
+
+def test_missing_script_offers_safe_retry(page):
+    page.route("**/mission.js", lambda route: route.abort(), times=1)
+    page.goto("/")
+    expect(page.locator("#loading")).to_be_visible()
+    expect(page.locator("#choice")).to_be_hidden()
+    page.get_by_role("link", name="reload").click()
+    expect(page.locator("#loading")).to_be_hidden()
+    expect(page.locator("#choice")).to_be_visible()
+
+
+def test_slow_script_holds_back_controls(page):
+    pending = []
+    page.route("**/mission.js", pending.append)
+    page.goto("/", wait_until="commit")
+    expect(page.locator("#loading")).to_be_visible()
+    expect(page.locator("#choice")).to_be_hidden()
+    expect(page.locator("#guide-open")).to_be_hidden()
+    position = page.locator(".mode").bounding_box()
+    pending[0].continue_()
+    expect(page.locator("#choice")).to_be_visible()
+    expect(page.locator("#guide-open")).to_be_visible()
+    assert page.locator(".mode").bounding_box() == position
+
+
+def fill_prediction(page, reason="The factor is separate.", decision="Safe"):
+    expect(page.locator("#choice")).to_be_visible()
+    for value in (decision, "Uncertain", "4"):
+        page.locator(f'[value="{value}"]').check()
+    page.locator("#reason").fill(reason)
+
+
+def test_blank_inputs_and_cancel_revision(page):
+    page.goto("/")
+    confirm = page.locator("[value=predict]")
+    confirm.click()
+    expect(page.locator("[value=Safe]")).to_be_focused()
+    page.locator("[value=Safe]").check()
+    confirm.click()
+    expect(page.locator("[value=Faster]")).to_be_focused()
+    page.locator("[value=Similar]").check()
+    confirm.click()
+    expect(page.locator('[value="1"]')).to_be_focused()
+    page.locator('[value="3"]').check()
+    for blank in ("", "   "):
+        page.locator("#reason").fill(blank)
+        confirm.click()
+        expect(page.locator("#reason")).to_be_focused()
+        assert page.locator("#reason").evaluate("el => !!el.validationMessage")
+    page.locator("#reason").fill("Only the readings change.")
+    confirm.click()
+    page.locator("#edit").click()
+    page.locator("[value=revise]").click()
+    expect(page.locator("#reason")).to_be_focused()
+    page.locator("#edit").click()
+    page.locator("[value=keep]").click()
+    expect(page.locator(".kept")).to_be_visible()
+
+
+def test_double_click_resume_back_and_replay(page):
+    page.goto("/")
+    attempt = page.locator(".lab").get_attribute("data-attempt")
+    fill_prediction(page, decision="Unsure")
+    page.locator("[value=predict]").dblclick()
+    expect(page.locator("#review")).to_be_visible()
+    assert "Python reference trace" not in page.content()
+    page.reload()
+    expect(page.locator("#first")).to_contain_text("Unsure · Uncertain · Confidence 4/5")
+    expect(page.locator("#first .reason")).to_have_text("Reason cleared on reload.")
+    page.locator("[value=keep]").dblclick()
+    expect(page.locator(".trace")).to_be_visible()
+    page.goto("/static/mark.svg")
+    page.go_back()
+    expect(page.locator(".trace")).to_be_visible()
+    expect(page.locator("#first")).to_contain_text("Unsure")
+    page.locator("[value=finish]").dblclick()
+    expect(page.locator("#question")).to_have_text("Debrief")
+    page.reload()
+    expect(page.locator("#question")).to_have_text("Debrief")
+    page.locator("[value=reset]").dblclick()
+    expect(page.locator("#choice")).to_be_visible()
+    assert attempt != page.locator(".lab").get_attribute("data-attempt")
+    assert "Unsure ·" not in page.content()
+    fill_prediction(page)
+    page.locator("[value=predict]").click()
+    expect(page.locator("#first")).to_contain_text("Safe · Uncertain")
+    assert page.evaluate("localStorage.length + sessionStorage.length") == 0
+
+
+def test_slow_save_and_retry_after_lost_response(page):
+    page.goto("/")
+    fill_prediction(page)
+    pending = []
+    page.route("**/practice", pending.append, times=1)
+    page.locator("[value=predict]").dblclick()
+    expect(page.locator("#status")).to_contain_text("Saving")
+    assert len(pending) == 1
+    assert pending[0].fetch().ok
+    pending[0].abort()
+    expect(page.locator("#error")).to_be_visible()
+    expect(page.locator("[value=predict]")).to_be_focused()
+    page.locator("[value=predict]").click()
+    expect(page.locator("#first")).to_contain_text("The factor is separate.")
+    page.locator("[value=keep]").click()
+    expect(page.locator(".trace")).to_be_visible()
+
+
+def test_stale_tab_cannot_overwrite_first_response(page, origin):
+    page.goto("/")
+    stale = page.context.new_page()
+    stale.goto(origin)
+    fill_prediction(page)
+    page.locator("[value=predict]").click()
+    expect(page.locator("#review")).to_be_visible()
+    fill_prediction(stale, decision="Unsafe")
+    stale.locator("[value=predict]").click()
+    expect(stale.locator("#error")).to_contain_text("attempt has changed")
+    stale.locator("#error a").click()
+    expect(stale.locator("#first")).to_contain_text("Safe · Uncertain")
+    page.locator("[value=reset]").click()
+    expect(page.locator("#choice")).to_be_visible()
+    stale.locator("[value=keep]").click()
+    expect(stale.locator("#error")).to_be_visible()
+    stale.reload()
+    expect(stale.locator("#choice")).to_be_visible()
+
+
+def test_server_order_privacy_and_retries(page, origin):
+    page.goto("/")
+    attempt = page.locator(".lab").get_attribute("data-attempt")
+    marker = "private-temporary-explanation"
+    answer = dict(prediction="Unsafe", speed="Slower", confidence=2)
+    fields = dict(answer=answer, reason=marker, submission=str(uuid4()))
+
+    def post(action, expected=200, **extra):
+        response = page.request.post("/practice", data=dict(action=action, attempt=attempt, **extra))
+        assert response.status == expected
+        assert marker not in response.text()
+        return response.text()
+
+    post("keep", 409)
+    post("finish", 409)
+    post("revise", 409, **fields)
+    post("predict", 422)
+    for change in ({"reason": "  "}, {"reason": marker * 50}, {"verdict": True},
+                   {"answer": {**answer, "prediction": "Maybe"}},
+                   {"answer": {**answer, "speed": "Quick"}},
+                   *({"answer": {**answer, "confidence": c}} for c in (0, 6, True, "2"))):
+        post("predict", 422, **(fields | change))
+    assert 'data-stage="predict"' in page.request.get("/").text()
+    review = post("predict", **fields)
+    assert "Python reference trace" not in review and "Safe for every" not in review
+    assert post("predict", **fields) == review
+    post("predict", 409, **(fields | {"answer": {**answer, "confidence": 3}}))
+    post("finish", 409)
+    stranger = page.context.browser.new_context(base_url=origin)
+    assert stranger.request.post("/practice", data=dict(attempt=attempt, action="keep")).status == 409
+    assert 'data-stage="predict"' in stranger.request.get("/").text()
+    stranger.close()
+    revision = dict(fields, answer={**answer, "prediction": "Safe"}, submission=str(uuid4()))
+    trace = post("revise", **revision)
+    assert "Python reference trace" in trace and "Safe for every" not in trace
+    assert post("revise", **revision) == trace
+    post("keep", 409)
+    post("revise", 409, **fields)
+    debrief = post("finish")
+    assert debrief == post("finish") == post("predict", **fields)
+    assert "Unsafe · Slower · Confidence 2/5" in debrief
+    assert "Safe · Slower · Confidence 2/5" in debrief
+    assert marker.encode() not in app.state.store.path.read_bytes()
+    assert post("reset") == post("reset")
+    post("predict", 409, **fields)
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1024, 768), (390, 844), (320, 568), (720, 450)])
+def test_trace_and_debrief_layout(page, width, height):
+    page.set_viewport_size({"width": width, "height": height})
+    page.goto("/")
+    reason = "<em>Example</em>" + "x" * 484
+    fill_prediction(page, reason, "Unsafe")
+    page.locator("[value=predict]").click()
+    expect(page.locator("#first .reason")).to_have_text(reason)
+    assert not page.locator("#first em").count()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("[value=reset]").click()
+    fill_prediction(page, "A write might affect the next read.", "Unsafe")
+    page.locator("[value=predict]").click()
+    page.locator("#edit").click()
+    page.locator("[value=Safe]").check()
+    page.locator("#reason").fill("Only the array changes. The factor is separate.")
+    page.locator("[value=revise]").click()
+    expect(page.locator(".trace")).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("[value=finish]").click()
+    expect(page.locator("#question")).to_have_text("Debrief")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def start_second(page, first="Safe"):
+    page.goto("/")
+    source = page.locator(".source pre code").all_text_contents()
+    fill_prediction(page, "Only the array changes.", first)
+    page.locator("[value=predict]").click()
+    page.locator("[value=keep]").click()
+    expect(page.locator(".outputs:visible")).to_contain_text("Both finish at [4, 5, 6]")
+    page.locator("[value=finish]").click()
+    page.locator("[value=next]").click()
+    expect(page.locator("main")).to_have_attribute("data-mission", "sensor-b-v1")
+    assert source == page.locator(".source pre code").all_text_contents()
+    expect(page.locator("input:checked")).to_have_count(0)
+
+
+def check_width(page):
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1024, 768), (390, 844), (320, 568), (720, 450)])
+def test_pair_views(page, width, height):
+    def capture(view):
+        check_width(page)
+        if os.getenv("OPTILEARN_CAPTURE") == "1" and width in (1440, 1024, 390):
+            page.mouse.move(0, 0)
+            page.screenshot(path=ROOT / f"docs/evidence/p13-{view}-{width}.png", full_page=True)
+
+    page.set_viewport_size({"width": width, "height": height})
+    start_second(page)
+    capture("shared")
+    fill_prediction(page, "The address stays the same.")
+    page.locator("[value=predict]").click()
+    page.locator("#edit").click()
+    page.locator("[value=Unsafe]").check()
+    page.locator("#reason").fill("The first write can change a later read.")
+    page.locator("[value=revise]").click()
+    expect(page.locator("#first")).to_contain_text("The address stays the same.")
+    expect(page.locator("#revised")).to_contain_text("The first write")
+    expect(page.locator(".iteration:visible")).to_contain_text("out[0] = 2 + 2 = 4")
+    page.get_by_label("Index 1", exact=True).check()
+    active = page.locator(".iteration:visible")
+    expect(active).to_contain_text("Index 1 · First difference")
+    expect(active.locator(".run")).to_have_count(2)
+    for i, operand, total in [(0, "*factor = 4", 7), (1, "cached = 2", 5)]:
+        run = active.locator(".run").nth(i)
+        expect(run).to_contain_text("Before [4, 3, 4]")
+        expect(run).to_contain_text(operand)
+        expect(run).to_contain_text(f"After [4, {total}, 4]")
+    expect(page.locator(".outputs:visible")).to_contain_text("Original [4, 7, 8] Proposed [4, 5, 6]")
+    capture("divergence")
+    page.get_by_label("Index 2", exact=True).check()
+    expect(active).to_contain_text("Index 2 · Writes differ")
+    page.get_by_label("One reading", exact=True).check()
+    expect(active).to_contain_text("no later read")
+    check_width(page)
+    page.locator("[value=finish]").click()
+    expect(page.locator(".history")).to_have_text(
+        ["First Safe Kept Safe Correct decision", "First Safe Revised Unsafe Correct decision"]
+    )
+    page.locator("#rule").fill("Check whether any write can change the value before the next read.")
+    page.locator("[value=reflect]").click()
+    expect(page.locator("#own-rule")).to_contain_text("Check whether")
+    capture("results")
+    page.locator(".result summary").first.click()
+    page.locator(".result summary").last.click()
+    expect(page.locator(".results .reason")).to_have_text([
+        "Only the array changes.", "The address stays the same.", "The first write can change a later read."
+    ])
+    check_width(page)
+    page.reload()
+    expect(page.locator(".results .reason")).to_have_text(["Reason cleared on reload."] * 3)
+
+
+def test_incorrect_pair_resume_and_replay(page):
+    start_second(page, "Unsafe")
+    page.reload()
+    expect(page.locator("main")).to_have_attribute("data-mission", "sensor-b-v1")
+    fill_prediction(page, "Synthetic transient explanation.")
+    page.locator("[value=predict]").click()
+    expect(page.locator("#review")).to_be_visible()
+    page.reload()
+    expect(page.locator("#first .reason")).to_have_text("Reason cleared on reload.")
+    expect(page.locator("#first")).to_contain_text("Safe · Uncertain")
+    page.locator("[value=keep]").click()
+    expect(page.locator(".trace")).to_be_visible()
+    page.reload()
+    expect(page.locator(".outputs:visible")).to_contain_text("First difference at index 1")
+    page.locator("[value=finish]").click()
+    expect(page.locator(".results")).to_be_visible()
+    page.reload()
+    expect(page.locator(".history")).to_have_text(
+        ["First Unsafe Kept Unsafe Revisit this decision", "First Safe Kept Safe Revisit this decision"]
+    )
+    for blank in ("", "  "):
+        page.locator("#rule").fill(blank)
+        page.locator("[value=reflect]").click()
+        expect(page.locator("#rule")).to_be_focused()
+    rule = "<b>transient rule</b>" + "x" * 219
+    page.locator("#rule").fill(rule)
+    page.locator("[value=reflect]").click()
+    expect(page.locator("#own-rule")).to_have_text(rule)
+    assert not page.locator("#own-rule b").count()
+    check_width(page)
+    page.reload()
+    expect(page.locator("#own-rule")).to_have_text("Rule cleared on reload.")
+    assert rule.encode() not in app.state.store.path.read_bytes()
+    page.locator("[value=reset]").dblclick()
+    expect(page.locator("#choice")).to_be_visible()
+    page.reload()
+    expect(page.locator("main")).to_have_attribute("data-mission", "sensor-a-v1")
+    expect(page.locator("input:checked")).to_have_count(0)
+    start_second(page)
+    assert "Synthetic transient" not in page.content()
+
+
+def test_pair_order_no_early_feedback_and_retries(page):
+    page.goto("/")
+    a = page.locator(".lab").get_attribute("data-attempt")
+    marker = "temporary-marker"
+    answer = dict(prediction="Unsafe", speed="Uncertain", confidence=5)
+    fields = dict(answer=answer, reason=marker, submission=str(uuid4()))
+
+    def post(attempt, action, expected=200, **extra):
+        response = page.request.post("/practice", data=dict(action=action, attempt=attempt, **extra))
+        assert response.status == expected
+        assert marker not in response.text()
+        return response.text()
+
+    post(a, "next", 409)
+    post(a, "predict", **fields)
+    post(a, "next", 409)
+    post(a, "keep")
+    post(a, "next", 409)
+    post(a, "finish")
+    post(a, "reflect", 409, rule=marker)
+    shared = post(a, "next")
+    assert shared == post(a, "next")
+    page.reload()
+    b = page.locator(".lab").get_attribute("data-attempt")
+    assert a != b
+    post(a, "reset", 409)
+    post(b, "finish", 409)
+    post(b, "keep", 409)
+    post(b, "revise", 409, **fields)
+    post(b, "predict", 422, **fields, readings=[2])
+    review = post(b, "predict", **fields)
+    assert review == post(b, "predict", **fields) == post(a, "next")
+    for payload in (shared, review, page.request.get("/").text()):
+        for spoiler in ("Python reference trace", "First difference", "Decision summary",
+                        "Unsafe for", "Correct decision", "counterexample", "no later read"):
+            assert spoiler not in payload
+        assert not re.search(r"4\s*,\s*(5\s*,\s*6|7\s*,\s*8)", payload)
+    post(b, "predict", 409, **(fields | {"submission": str(uuid4())}))
+    post(b, "reflect", 409, rule=marker)
+    assert post(b, "keep") == post(b, "keep")
+    post(b, "revise", 409, **fields)
+    post(b, "reflect", 409, rule=marker)
+    assert post(b, "finish") == post(b, "finish")
+    for invalid in ("", "   ", "x" * 241, None):
+        post(b, "reflect", 422, rule=invalid)
+    assert post(b, "reflect", rule=marker) == post(b, "reflect", rule=marker)
+    assert marker.encode() not in app.state.store.path.read_bytes()
+    assert post(b, "reset") == post(b, "reset")
+    post(a, "next", 409)
+    post(b, "keep", 409)
+    post(b, "reflect", 409, rule=marker)

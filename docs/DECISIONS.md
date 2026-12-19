@@ -1,0 +1,28 @@
+# Decisions
+
+## 19 December 2026 · P1.1
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Prove the examples while keeping the first decision unspoiled | Embed precomputed output in hidden markup, or keep evidence outside the web view | Only the bounded Python reference and reviewer notes contain results. The practice preview echoes a choice. It cannot yet grade, save or resume. |
+| Preserve pointer relationships in independent runs | Reuse a list or copy a factor value into both variants, or rebuild each run’s memory | Each run constructs its own buffer and points at a distinct cell or its own first cell. Small tuple snapshots cost little at eight readings and expose the dependency. |
+| Keep the C examples consistent and legible | Maintain two HTML copies, or highlight one fixed listing | Pygments adds a runtime dependency. The browser test compares the rendered text with the file and the master. Only display is in scope. |
+| Keep setup reproducible | Use an unpinned install, or lock dependencies and export a pip fallback | Use uv.lock and a generated requirements-dev.txt. Refresh both together. Browser tests require a separate Chromium download and permission to use loopback. |
+| Support a delayed browser script | Submit a native form by default, or expose controls after handlers are ready | The preview waits for its local module and offers a reload path. This avoids sending choices in a URL. JavaScript is needed to confirm. |
+
+## 19 December 2026 · P1.2
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Protect the first response across reloads and competing tabs | Browser state or a transactional server record | SQLite serialises updates for a session and mission. One active attempt keeps replay simple. Reset discards the old choices. |
+| Keep the reasoning visible during review | Persist free text with consent or hold it for the page lifetime | Validate transiently, store only structured choices and render the reason with textContent. A reload loses the text and rules out later human review. |
+| Prevent early answers and duplicate steps | Preload all steps or render the authorised step after each save | Return server-rendered fragments. A retry can recover after a dropped response. Each transition requires a local request. |
+| Keep a source checkout usable independently | Require authoring notes or test against the shipped listing | Include the app, tests, locks, reviewer docs and selected synthetic evidence. Keep local briefs, handoffs and design material separate. The additional brief comparison runs only where available. |
+
+## 19 December 2026 · P1.3
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Continue existing A attempts and prevent mixed replays | Replace the schema or keep one row per mission | Use the existing schema. B exists only after advancing from a finished A. Lock and update the pair together. The flow has a fixed order. |
+| Let visitors investigate within three minutes | Editable arrays or a small set of prepared examples | Render the main input, a single reading and zero readings after commitment. Native radio groups step through Python snapshots without another request. The demo covers only a subset of valid inputs. |
+| Show the learner’s rule and compare both decisions | Save raw text or retain it for the page lifetime | Persist completion only. Key reasons by attempt and revision for the summary. Reload retains choices but loses reasons, the rule and the selected trace position. |

@@ -1,0 +1,76 @@
+{% from "icons.html" import icon %}
+<main class="wrap" data-mission="{{ mission.id }}">
+  <div class="brief">
+    <div>
+      <p class="eyebrow">{{ "Practice complete" if attempt.reflected else "Pair review" if results else "Mission " ~ mission.letter ~ " · " ~ ("2" if mission.shared else "1") ~ " of 2" }} <span>Loop-invariant code motion</span></p>
+      <h1 id="objective" tabindex="-1">{{ "Decision summary" if results else "Sensor calibration" }}</h1>
+      {% if results %}
+      <p>Same code, different storage. Which write can change a later read?</p>
+      {% elif mission.shared %}
+      <p>The code is unchanged. Now the factor shares the first reading’s address. Can we still load it just once?</p>
+      {% else %}
+      <p>The loop adds a calibration factor to each sensor reading. Can we load the factor just once before the loop?</p>
+      {% endif %}
+    </div>
+    <img src="/static/sensor.svg" alt="" width="376" height="148">
+  </div>
+<div class="lab" data-attempt="{{ attempt.id }}" data-stage="{{ stage }}">
+  {% if results %}
+  {% include "results.html" %}
+  {% else %}
+  <div class="inspection">
+    <section class="panel source" aria-label="Compare the C11 code">
+      {% for title, lines, changed in listings %}
+      <div class="listing">
+        <div class="row">
+          <h2>{{ icon("code") }} {{ title }}</h2>
+          {% if loop.first %}
+          <details>
+            <summary>C11 headers {{ icon("down") }}</summary>
+            <pre><code>{{ headers }}</code></pre>
+          </details>
+          {% else %}
+          <span class="key">Changed lines</span>
+          {% endif %}
+        </div>
+        <pre tabindex="0" role="region" aria-label="{{ title }} C code, changed lines {{ changed | sort | join(', ') }}"><code>{% for line in lines %}<span class="line{% if loop.index in changed %} changed{% endif %}">{{ line | safe }}</span>{% if not loop.last %}
+{% endif %}{% endfor %}</code></pre>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="panel memory" aria-labelledby="memory-heading">
+      <div class="row">
+        <h2 id="memory-heading">{{ icon("memory") }} Starting memory{{ " · main input" if examples else "" }}</h2>
+        <button id="view-toggle" aria-controls="diagram text-view" disabled>Text view</button>
+      </div>
+      <p>{{ mission.contract }}</p>
+      <p>Use 0–{{ max_length }} readings. Initial readings and factor are integers from 0 to {{ max_value }}.</p>
+      <div class="diagram" id="diagram" aria-hidden="true">
+        <div class="pointer">
+          <span>{% if mission.shared %}<span>out<br>factor</span>{% else %}out{% endif %} {{ icon("arrow") }}</span>
+          {% for value in readings %}
+          <span class="cell">{{ value }}<small>[{{ loop.index0 }}]</small></span>
+          {% endfor %}
+        </div>
+        {% if not mission.shared %}
+        <div class="pointer">
+          <span>factor {{ icon("arrow") }}</span>
+          <span class="cell">{{ mission.factor }}</span>
+        </div>
+        {% endif %}
+        <span class="length">n = {{ readings | length }}</span>
+      </div>
+      <p id="text-view" class="visually-hidden">
+        <code>out</code> points to the first reading in
+        <code>[{{ readings | join(', ') }}]</code> (<code>n = {{ readings | length }}</code>).
+        <code>factor</code> {% if mission.shared %}points to the same cell, <code>out[0]</code>, containing {{ readings[0] }}.{% else %}points to a separate cell containing {{ mission.factor }}.{% endif %}
+      </p>
+    </section>
+    {% if examples %}{% include "trace.html" %}{% endif %}
+  </div>
+
+  {% endif %}
+  {% include "decision.html" %}
+</div>
+</main>

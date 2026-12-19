@@ -1,0 +1,60 @@
+{% macro output(values, first) -%}
+<code>[{% for value in values %}{% if loop.index0 == first %}<b>{{ value }}</b>{% else %}{{ value }}{% endif %}{{ ", " if not loop.last }}{% endfor %}]</code>
+{%- endmacro %}
+<section class="panel trace" aria-labelledby="trace-heading">
+  <h2 id="trace-heading" tabindex="-1">Python reference trace</h2>
+  <p class="provenance">Simulation only · Native checks and timing unavailable</p>
+  <fieldset class="switcher">
+    <legend>Choose an input</legend>
+    {% for label, readings, trace in examples %}
+    <label><input type="radio" name="example" value="{{ loop.index0 }}" {% if loop.first %}checked{% endif %}>{{ label }}</label>
+    {% endfor %}
+  </fieldset>
+  {% for label, readings, trace in examples %}
+  <div class="example" {% if not loop.first %}hidden{% endif %}>
+    {% if readings %}
+    <p>Start <code>[{{ readings | join(', ') }}]</code> · Before the loop, <code>cached</code> takes {{ trace.candidate.cached }} from
+      {% if mission.shared %}<code>out[0]</code>{% else %}the separate factor{% endif %}.</p>
+    {% if readings | length > 1 %}
+    <fieldset class="switcher indices">
+      <legend>Step through the loop</legend>
+      {% for step in trace.original.steps %}
+      <label><input type="radio" name="index-{{ readings | length }}" value="{{ step.index }}" {% if loop.first %}checked{% endif %}>Index {{ step.index }}</label>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
+    {% for step in trace.original.steps %}
+    <div class="iteration" {% if not loop.first %}hidden{% endif %}>
+      <h3>Index {{ step.index }} · {% if step.index == trace.first_divergence %}First difference{% elif step.index and trace.first_divergence is not none %}Writes differ{% else %}Writes match{% endif %}</h3>
+      {% for name, item in [("Original", step), ("Proposed", trace.candidate.steps[step.index])] %}
+      <div class="run">
+        <strong>{{ name }}</strong>
+        <p>Before <code>[{{ item.before | join(', ') }}]</code></p>
+        <p>Read <code>out[{{ item.index }}] = {{ item.out_read }}</code> · <code>{{ item.source }} = {% if step.index == trace.first_divergence %}<mark>{{ item.addend }}</mark>{% else %}{{ item.addend }}{% endif %}</code></p>
+        <p>Write <code>out[{{ item.index }}] = {{ item.out_read }} + {{ item.addend }} = <b>{{ item.out_write }}</b></code></p>
+        <p>After <code>[{{ item.after | join(', ') }}]</code></p>
+      </div>
+      {% endfor %}
+      <p class="dependency">
+        {% if not mission.shared %}Writing to <code>out[{{ step.index }}]</code> leaves the separate factor at {{ mission.factor }}.
+        {% elif not step.index %}Both write {{ step.out_write }} to <code>out[0]</code>. That’s also where <code>factor</code> points.
+        {% if readings | length == 1 %}There’s no later read to expose the change. Try three readings.{% else %}What will the next pass read?{% endif %}
+        {% else %}The original reads {{ step.addend }} from <code>out[0]</code>. The proposal still uses the cached {{ trace.candidate.cached }}.{% endif %}
+      </p>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="dependency">With zero readings neither loop reads or writes. The proposal returns before loading the factor.</p>
+    {% endif %}
+    <div class="outputs">
+      {% if trace.first_divergence is none %}
+      Both finish at <code>[{{ trace.original.output | join(', ') }}]</code>. No difference on this input.
+      {% else %}
+      <strong>First difference at index {{ trace.first_divergence }}</strong>
+      <span>Original {{ output(trace.original.output, trace.first_divergence) }}</span> <span>Proposed {{ output(trace.candidate.output, trace.first_divergence) }}</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  <div class="visually-hidden" role="status" id="trace-update"></div>
+</section>

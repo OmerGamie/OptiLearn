@@ -1,0 +1,58 @@
+# OptiLearn
+
+Can a calibration loop read a number once before the loop and still give the same result for every allowed input? Compare two storage contracts using identical C code. Predict correctness and speed separately, follow a Python simulation and write a rule for the next loop you encounter.
+
+![Mission A with both C loops, starting memory and an unanswered prediction](docs/evidence/p13-prediction-1440.png)
+
+[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p13-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [All captures and checks](docs/evidence/p13-checks.md)
+
+## Run locally
+
+Use Python 3.11 or newer. Run commands from the project root. The verified environment uses CPython 3.11.4 on Apple Silicon. Setup downloads packages. The standalone practice demo then uses local resources only. It needs no compiler, external service, key or browser automation.
+
+```sh
+uv sync --frozen --python 3.11 --cache-dir .uv-cache
+.venv/bin/python -m uvicorn optilearn.web:app --host 127.0.0.1 --port 8002
+```
+
+Open [the practice lab](http://127.0.0.1:8002/). Enable JavaScript for the guide, text toggle and prediction. Stop the server with Ctrl+C. If port 8002 is occupied, use another local port in both the command and URL.
+
+For pip in a fresh checkout, replace the sync command with the following two commands. The pinned export includes the test dependencies.
+
+```sh
+python3.11 -m venv .venv
+.venv/bin/python -m pip install --only-binary=:all: -r requirements-dev.txt
+```
+
+## Verify
+
+Install the Playwright browser once per required build. The tests start their own server on a temporary loopback port.
+
+```sh
+.venv/bin/python -m playwright install --only-shell chromium
+.venv/bin/python -m pytest -q
+```
+
+[Testing instructions](docs/TESTING.md) include reference-only checks, screenshot regeneration and platform limits.
+
+## Three-minute standalone demo
+
+Start at [the practice lab](http://127.0.0.1:8002/) in a fresh browser session. For keyboard use, Tab moves between groups, arrows change a selection, Space selects and Enter activates buttons. The skip link jumps to the current step.
+
+1. **0:00–1:10 · Separate storage.** Compare the highlighted lines and use **Pointer guide** or **Text view** as needed. Predict **Safe**, choose a runtime expectation and confidence, add a brief reason and confirm. Keep the prediction. Step through the indices. Both loops give `[4, 5, 6]`. Open **See debrief**. Every write targets the array, so the separate factor stays unchanged. A compiler may already optimise the original.
+2. **1:10–2:10 · Shared storage.** Select **Start Mission B**. The listing is identical. Now both pointers lead to the first cell. Predict **Unsafe**, complete the other fields and keep, or try a revision. Choose **One reading**. Both give `[4]` because no later read can reveal the change. Switch to **Three readings**. At **Index 0** both write 4. At **Index 1** the original reads 4 from that cell while the proposal still uses 2. The outputs are `[4, 7, 8]` and `[4, 5, 6]`. A single counterexample rules out safety.
+3. **2:10–3:00 · Reflect.** Select **See pair results**. Compare first and final decisions, expand **Review predictions** if useful and write a one-sentence rule about writes and later reads. Choose **Finish practice**, then **Reset and replay** for a fresh pair.
+
+The [paced rehearsal](tests/walkthrough.py) uses synthetic input and scheduled pauses. It checks that the demonstration fits the time budget. No learner timing has been measured.
+
+## Local practice data
+
+Reload in the same browser session to resume a confirmed step. A session cookie identifies the pair. The local SQLite file in `data/` holds choices and progress. Reasons and the rule go to the local server for validation and remain visible only in the current page. Reloading clears the text. Reset replaces both missions. See [data handling](docs/DATA.md).
+
+## Scope and contributions
+
+This independent practice prototype has no accounts, study enrolment, tutor, native execution or timing. The [mission notes](docs/MISSIONS.md) explain the Python model and its limits. There is no claim of institutional affiliation, classroom use or learning gain.
+
+The supplied design brief defines the exercise and C examples. OpenAI Codex implemented the application, authored the interface, illustrations, tests and supporting records, and ran the documented checks. No independent educator review is claimed.
+
+[Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Testing](docs/TESTING.md)

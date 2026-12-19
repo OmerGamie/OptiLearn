@@ -1,0 +1,46 @@
+# Reproducing the sensor pair
+
+Start at the project root with the [locked setup](../README.md#run-locally). Use Python 3.11+ and a local environment where Chromium can launch and Uvicorn can bind to 127.0.0.1. No running development server is needed for pytest.
+
+```sh
+uv lock --check --offline --cache-dir .uv-cache
+uv pip check --cache-dir .uv-cache
+.venv/bin/python -m playwright install --only-shell chromium
+.venv/bin/python -m pytest -q
+```
+
+| Check | Command | Scope |
+| --- | --- | --- |
+| Python reference alone | `.venv/bin/python -m pytest -q tests/test_reference.py` | Both contracts, exact steps, edge cases and invalid inputs |
+| Store | `.venv/bin/python -m pytest -q tests/test_store.py` | Competing submissions, a saved P1.2 row, reopening B and atomic replay |
+| Web and UI | `.venv/bin/python -m pytest -q -m browser` | Real Uvicorn on a free loopback port and real Chromium with reduced motion |
+| Compiler absent from PATH | `env PATH="$PWD/.venv/bin" .venv/bin/python -m pytest -q` | Requires the browser already installed. Exercises the reference-only slice. |
+| Refresh selected evidence | `OPTILEARN_CAPTURE=1 .venv/bin/python -m pytest -q` | Refreshes twelve P1.3 prediction, divergence and synthetic results PNGs in `docs/evidence/` |
+
+The [browser checks](../tests/test_mission.py) examine response bodies including non-visible content, check the resource list, reject known answer strings and arrays, verify the unselected initial state and check that reviewer notes are outside the served tree. They compare both functions with the checked-in C file and, when present locally, the original specification. These checks supplement design review. String checks alone cannot detect every possible disclosure.
+
+## Rehearse the standalone demonstration
+
+Start [the server](../README.md#run-locally) on 8002. In another terminal at the project root, run the following command. Substitute the actual port if needed.
+
+```sh
+.venv/bin/python tests/walkthrough.py 8002
+```
+
+The separate [script](../tests/walkthrough.py) opens a fresh Chromium context, pauses for reading, types synthetic explanations with a delay and prints elapsed seconds for each checkpoint. It exercises the normal practice database and resets its own pair. A fresh row remains. This checks a proposed presentation schedule, without timing any people or C code. Use the [walkthrough](../README.md#three-minute-standalone-demo) for a live demo.
+
+## Inspect the actual screen
+
+Run the [startup command](../README.md#run-locally). At 1440×900 and 1024×768, inspect both loops, the starting memory, decision and action. At 390×844 scroll through the page in reading order. Check that only code can scroll sideways. Repeat at 200% browser zoom from a 1440×900 viewport. Tab to Pointer guide, press Enter and Escape, then inspect C11 headers, both code blocks and Text view. Use the keyboard to commit a choice, speed expectation, confidence and reason. Revise once and compare both answers at the trace, then open the debrief. Start Mission B. Check that the same listing appears with one shared cell and no selected answer. Keep the prediction. Use Tab to enter the example and index groups and arrow keys to switch. Compare one reading, no readings, then index 0 and index 1 of the three-reading input. Check the status announcement, both decisions, rule validation, completion and replay. Repeat with incorrect predictions and check the written feedback.
+
+Check that a blank or whitespace-only reason blocks submission. Reload after committing to confirm that the choices remain and the reason disappears. Use Back after navigating away and check that a stale tab cannot replace the saved answer. The suite also holds a POST, drops its response after the server commits and retries. It uses temporary databases and synthetic inputs only.
+
+See the [P1.3 run](evidence/p13-checks.md), [P1.2 run](evidence/p12-checks.md) and [Python trace](MISSIONS.md#reproduce-the-python-simulation). The [P1.1 run](evidence/p11-checks.md) records the earlier preview.
+
+## Updating dependencies
+
+After changing `pyproject.toml`, run `uv sync --cache-dir .uv-cache --python 3.11` and regenerate the pip export with the command below. Reinstall Chromium if Playwright changes. Recheck the locked environment and the pip fallback separately.
+
+```sh
+uv export --cache-dir .uv-cache --frozen --no-hashes --no-emit-project --no-annotate --output-file requirements-dev.txt
+```

@@ -1,0 +1,32 @@
+{% from "answers.html" import summary %}
+<div class="inspection results">
+  {% for letter, name, saved, correct in [("A", "Separate storage", pair.a, "Safe"), ("B", "Shared storage", pair.b, "Unsafe")] %}
+  {% set comparison = results[letter] %}
+  <section class="panel result" aria-labelledby="result-{{ letter }}">
+    <div class="row">
+      <h2 id="result-{{ letter }}">{{ letter }} · {{ name }}</h2>
+      <strong>{{ correct }}</strong>
+    </div>
+    <div class="history">
+      <p>First <b>{{ saved.first.answer.prediction }}</b></p>
+      <p>{{ "Kept" if saved.revision == "keep" else "Revised" }} <b>{{ saved.final.prediction }}</b></p>
+      <p>{{ "Correct decision" if saved.final.prediction == correct else "Evidence resolves your doubt" if saved.final.prediction == "Unsure" else "Revisit this decision" }}</p>
+    </div>
+    <details class="review">
+      <summary>Review predictions {{ icon("down") }}</summary>
+      {{ summary("First prediction", saved.first.answer, "first", saved.id, overview=true) }}
+      {% if saved.revision != "keep" %}
+      {{ summary("Revised prediction", saved.final, "revised", saved.id, overview=true) }}
+      {% endif %}
+    </details>
+    {% if letter == "A" %}
+    <p>Both finish at <code>[{{ comparison.candidate.output | join(', ') }}]</code>. Every write goes to the array. The separate factor stays unchanged for every permitted input.</p>
+    {% else %}
+    <p>Original <code>[{{ comparison.original.output | join(', ') }}]</code> · Proposed <code>[{{ comparison.candidate.output | join(', ') }}]</code></p>
+    <p>Writing 4 to <code>out[0]</code> changes <code>*factor</code>. At index {{ comparison.first_divergence }} the original reads 4 and the proposal uses 2. The address stays fixed. <code>const</code> still allows writes through <code>out</code>.</p>
+    <p>With one reading both give <code>[4]</code>. There’s no later read to expose the change. One counterexample rules out safety.</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+  <p class="provenance">Python simulation · Starting readings [2, 3, 4] · Initial factor 2</p>
+</div>

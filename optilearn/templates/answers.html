@@ -1,0 +1,7 @@
+{% macro summary(title, answer, key, attempt_id, overview=false) %}
+<div class="answer" data-type="{{ key }}" {% if not overview %}id="{{ key }}"{% endif %}>
+  <strong>{{ title }}</strong>
+  <p>{{ answer.prediction }} · {{ answer.speed }} · Confidence {{ answer.confidence }}/5</p>
+  <p class="reason" data-reason="{{ attempt_id }}-{{ key }}">Reason cleared on reload.</p>
+</div>
+{% endmacro %}

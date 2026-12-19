@@ -1,0 +1,107 @@
+{% from "answers.html" import summary %}
+{% macro answer_fields(answer) %}
+<fieldset class="options">
+  <legend>Does this preserve the result for every permitted input?</legend>
+  {% for value in ["Safe", "Unsafe", "Unsure"] %}
+  <label><input type="radio" name="prediction" value="{{ value }}" required
+    {% if answer and answer.prediction == value %}checked{% endif %}>{{ value }}</label>
+  {% endfor %}
+</fieldset>
+<fieldset class="options speed">
+  <legend>Likely runtime on this machine?</legend>
+  {% for value in ["Faster", "Similar", "Slower", "Uncertain"] %}
+  <label><input type="radio" name="speed" value="{{ value }}" required
+    {% if answer and answer.speed == value %}checked{% endif %}>{{ value }}</label>
+  {% endfor %}
+</fieldset>
+<fieldset class="options">
+  <legend>Confidence in your decision</legend>
+  {% for value in range(1, 6) %}
+  <label><input type="radio" name="confidence" value="{{ value }}" required
+    {% if answer and answer.confidence == value %}checked{% endif %}>{{ value }}
+    {% if value in (1, 5) %}<span class="visually-hidden">{{ "Not confident" if value == 1 else "Very confident" }}</span>{% endif %}
+  </label>
+  {% endfor %}
+  <div class="row endpoints" aria-hidden="true"><span>1 · Not confident</span><span>5 · Very confident</span></div>
+</fieldset>
+<label for="reason">{{ "Revised reason" if answer else "Your reason" }} <small>Up to 500 characters</small></label>
+<textarea id="reason" name="reason" rows="2" maxlength="500" required spellcheck="false" aria-describedby="privacy"></textarea>
+<p id="privacy">Choices save locally. Reasons disappear on reload and can’t be reviewed later.</p>
+{% endmacro %}
+
+{% set number, title = {
+  "predict": (1, "Your prediction"), "review": (2, "Reflect"),
+  "trace": (3, "Investigate"), "debrief": (4, "Debrief")
+}[stage] %}
+<section class="panel decision" id="prediction" tabindex="-1" aria-labelledby="question">
+  {% if results %}{% set title = "Your rule" %}{% endif %}
+  <div class="row">
+    <h2 class="eyebrow" id="question" tabindex="-1">{{ icon("target") }} {{ title }}</h2>
+    <span id="progress">Step {{ number }} of 4</span>
+  </div>
+  <p id="loading" role="status">Loading controls… If they don’t appear, check that JavaScript is enabled and <a href="/">reload</a>.</p>
+  <div id="controls" hidden>
+    {% if results %}
+    {% if attempt.reflected %}
+    <p id="own-rule">Rule cleared on reload.</p>
+    <h3>Before moving a load</h3>
+    <p>Check whether any write can change the value before a later read. A fixed address alone tells you too little.</p>
+    {% else %}
+    <p>What would you check before moving a load outside a loop?</p>
+    <form id="reflection" autocomplete="off">
+      <label for="rule">Your one-sentence rule</label>
+      <textarea id="rule" name="rule" required rows="3" maxlength="240" aria-describedby="privacy" spellcheck="false"></textarea>
+      <p id="privacy">Up to 240 characters. Your rule disappears on reload.</p>
+      <button class="primary" type="submit" value="reflect">Finish practice {{ icon("arrow") }}</button>
+    </form>
+    {% endif %}
+    <h3>What about speed?</h3>
+    <p>A compiler may already optimise A. We withhold a speed comparison for B because it changes the result. No native checks or timings are available.</p>
+    {% elif stage == "predict" %}
+    <form id="choice" autocomplete="off">
+      {{ answer_fields(none) }}
+      <button class="primary" type="submit" value="predict">Confirm prediction {{ icon("arrow") }}</button>
+    </form>
+    {% else %}
+    {{ summary("First prediction", attempt.first.answer, "first", attempt.id) }}
+    {% if stage == "review" %}
+    <h3>What led you to that decision?</h3>
+    <p>Take a moment to reflect. You can revise once before seeing the results.</p>
+    <form id="review" autocomplete="off">
+      <button type="submit" value="keep" formnovalidate class="primary">Keep my prediction {{ icon("arrow") }}</button>
+      <button type="button" id="edit" aria-expanded="false" aria-controls="revision">Revise my prediction</button>
+      <div id="revision" hidden>
+        {{ answer_fields(attempt.first.answer) }}
+        <button type="submit" value="revise" class="primary">Confirm revision {{ icon("arrow") }}</button>
+      </div>
+    </form>
+    {% else %}
+    {% if attempt.revision == "keep" %}
+    <p class="kept">You kept your first prediction.</p>
+    {% else %}
+    {{ summary("Revised prediction", attempt.final, "revised", attempt.id) }}
+    {% endif %}
+    {% if stage == "trace" %}
+    <h3>Can you find a counterexample?</h3>
+    <p>Compare the writes at each index. Try one reading, then three. Why might one match be misleading?</p>
+    <form><button type="submit" value="finish" class="primary"> {{ "See pair results" if mission.shared else "See debrief" }} {{ icon("arrow") }}</button></form>
+    {% else %}
+    <h3>Safe for every permitted input</h3>
+    <p>{% if attempt.final.prediction == "Safe" %}Your decision matches the contract.{% elif attempt.final.prediction == "Unsafe" %}You predicted a difference. Check where each write goes.{% else %}The storage contract settles the question.{% endif %}
+    One matching example alone cannot prove safety.</p>
+    <p>Every write goes to <code>out</code>. The separate factor keeps its value, so both loops add the same number each time. With zero readings neither loop reads the factor.</p>
+    <h3>Would caching be faster?</h3>
+    <p>A compiler may already avoid repeated loads. Fewer loads in the source don’t guarantee a speedup. No native timing is available.</p>
+    <form><button type="submit" class="primary" value="next">Start Mission B {{ icon("arrow") }}</button></form>
+    {% endif %}
+    {% endif %}
+    {% endif %}
+    {% if attempt.first or mission.shared %}
+    <form class="reset">
+      <button type="submit" value="reset" class="{{ 'primary' if attempt.reflected else 'secondary' }}">{{ icon("reset") }} Reset and replay</button>
+    </form>
+    {% endif %}
+  </div>
+  <p id="status" role="status"></p>
+  <p id="error" role="alert" hidden><span></span> <a href="/">Reload saved step</a></p>
+</section>
