@@ -9,7 +9,8 @@ main input. The trace labels the chosen input separately. Results summarise
 the main input even when the last selected example was shorter.
 
 These results describe source-level behaviour in ordinary, single-threaded
-memory. Native checks cover these bounded inputs. No timings are available.
+memory. Native checks cover these bounded inputs. The separate [benchmark](BENCHMARKS.md)
+uses larger inputs only for A. The trace never supplies timing data.
 
 ## What changes when the factor shares storage?
 

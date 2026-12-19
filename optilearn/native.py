@@ -43,10 +43,14 @@ def _read_reply(child: subprocess.Popen[bytes], deadline: float) -> bytes:
 
 
 def _execute(arguments: list[str]) -> bytes:
-    deadline = time.monotonic() + _TIMEOUT
+    return _run(_RUNNER, arguments, _TIMEOUT)
+
+
+def _run(binary: Path, arguments: list[str], timeout: float) -> bytes:
+    deadline = time.monotonic() + timeout
     try:
         with subprocess.Popen(
-            [str(_RUNNER), *arguments],
+            [str(binary), *arguments],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         ) as child:
             try:

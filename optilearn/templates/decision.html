@@ -91,7 +91,12 @@
     One matching example alone cannot prove safety.</p>
     <p>Every write goes to <code>out</code>. The separate factor keeps its value, so both loops add the same number each time. With zero readings neither loop reads the factor.</p>
     <h3>Would caching be faster?</h3>
-    <p>A compiler may already avoid repeated loads. Fewer loads in the source don’t guarantee a speedup. No native timing is available.</p>
+    {% if sample %}
+    {% include "benchmark.html" %}
+    {% else %}
+    <p>Timing unavailable. {% if native_error %}Native checks must pass first.{% else %}The captured sample could not be verified.{% endif %}
+    A compiler may already avoid repeated loads. Fewer loads in the source don’t guarantee a speedup.</p>
+    {% endif %}
     <form><button type="submit" class="primary" value="next">Start Mission B {{ icon("arrow") }}</button></form>
     {% endif %}
     {% endif %}

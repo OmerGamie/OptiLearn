@@ -1,0 +1,193 @@
+{
+  "mission": "sensor-a-v1",
+  "captured_utc": "2026-12-19T19:22:53+00:00",
+  "os": "macOS 27.2",
+  "architecture": "arm64",
+  "build": {
+    "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "target": "arm64-apple-darwin27.2.0",
+    "flags": "-std=c11 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -O2 -fno-lto",
+    "sha256": {
+      "optilearn/sensor.c": "28485321747fb812d3e2bdc6879f634a330fe4ca90c282352d9d8665db9b63a4",
+      "optilearn/benchmark.c": "b02a75d47e61ce1498980512843d44f1c86594efb170c14ea6344b860c75f326",
+      "build/sensor.s": "59c33ca5490924a254ed59d8149865bada0d4baa6e36d74fc2d8a7b59cb14a95",
+      "build/sensor-bench": "9aaa758bdc1e354855a567898a2bc51279f7eca8c41ae394ce596cf484dcde44"
+    }
+  },
+  "clock": "CLOCK_MONOTONIC",
+  "resolution_ns": 1000,
+  "units": "ns per batch",
+  "readings": 16384,
+  "initial": "(17*i + 2) % 100",
+  "factor": 2,
+  "calls_per_batch": 4096,
+  "warmup_calls": 256,
+  "pair_count": 20,
+  "expected_checksum": 135028708,
+  "pairs": [
+    {
+      "first": "original",
+      "original_ns": 5708000,
+      "candidate_ns": 5491000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "candidate",
+      "original_ns": 4659000,
+      "candidate_ns": 4958000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "original",
+      "original_ns": 4648000,
+      "candidate_ns": 4384000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "candidate",
+      "original_ns": 4067000,
+      "candidate_ns": 4067000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "original",
+      "original_ns": 3941000,
+      "candidate_ns": 3739000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "candidate",
+      "original_ns": 3609000,
+      "candidate_ns": 3809000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "original",
+      "original_ns": 3775000,
+      "candidate_ns": 4011000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "candidate",
+      "original_ns": 3415000,
+      "candidate_ns": 3433000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "original",
+      "original_ns": 3484000,
+      "candidate_ns": 3751000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "candidate",
+      "original_ns": 3515000,
+      "candidate_ns": 3420000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "original",
+      "original_ns": 3414000,
+      "candidate_ns": 3558000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "candidate",
+      "original_ns": 3386000,
+      "candidate_ns": 3614000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "original",
+      "original_ns": 3434000,
+      "candidate_ns": 3469000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "candidate",
+      "original_ns": 3568000,
+      "candidate_ns": 3501000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "original",
+      "original_ns": 3366000,
+      "candidate_ns": 3439000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "candidate",
+      "original_ns": 3522000,
+      "candidate_ns": 3472000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "original",
+      "original_ns": 3595000,
+      "candidate_ns": 3416000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "candidate",
+      "original_ns": 3429000,
+      "candidate_ns": 3421000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "original",
+      "original_ns": 3510000,
+      "candidate_ns": 3661000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    },
+    {
+      "first": "candidate",
+      "original_ns": 3381000,
+      "candidate_ns": 3423000,
+      "original_checksum": 135028708,
+      "candidate_checksum": 135028708
+    }
+  ],
+  "summary": {
+    "original_ns": {
+      "median": 3518500.0,
+      "q1": 3425500.0,
+      "q3": 3816500.0,
+      "iqr": 391000.0
+    },
+    "candidate_ns": {
+      "median": 3586000.0,
+      "q1": 3437500.0,
+      "q3": 3859500.0,
+      "iqr": 422000.0
+    },
+    "paired_ratios": {
+      "median": 0.9923337047866934,
+      "q1": 0.955939024072789,
+      "q3": 1.0212974864324478,
+      "iqr": 0.06535846235965881
+    },
+    "flags": [
+      "Noisy measurements"
+    ],
+    "original_over_candidate": 0.9811767986614612
+  }
+}

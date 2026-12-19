@@ -1,5 +1,6 @@
 <p id="engine" class="provenance">
   {% if native_error %}Python simulation only. {{ native_error }}
   {% else %}Native C matched the Python simulation at every step.{% endif %}
-  No timings available.
+  {% if native_error %}No timings available.{% endif %}
+  {% if mission.shared %}Timing blocked for B. A match on one reading cannot rule out a different result on longer inputs.{% endif %}
 </p>

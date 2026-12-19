@@ -13,6 +13,7 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import CLexer
 
+from .benchmark import captured_demo
 from .missions import EXAMPLES, READINGS, SENSOR_A, SENSOR_B, Mission
 from .native import NativeError, check
 from .practice import Action, Conflict
@@ -93,6 +94,11 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
         for label, readings in EXAMPLES:
             trace = investigate(mission, readings)
             examples.append((label, readings, trace))
+    sample = None
+    if (mission is SENSOR_A and attempt.finished and native_error is None and examples
+            and all(trace.first_divergence is None for _, _, trace in examples)):
+        sample = captured_demo()
+
     response = templates.TemplateResponse(
         request=request,
         name="lab.html" if command else "mission.html",
@@ -102,6 +108,7 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
             "pair": pair,
             "results": comparisons,
             "native_error": native_error,
+            "sample": sample,
             "max_length": MAX_LENGTH,
             "max_value": MAX_VALUE,
             "headers": headers,

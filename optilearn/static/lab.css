@@ -368,3 +368,23 @@ dt { font-weight: 600; color: var(--action); margin-top: 10px; }
   .speed { grid-template-columns: 1fr 1fr; }
   .speed label { grid-row: auto; }
 }
+
+#benchmark table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .9rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#benchmark caption { text-align: left; margin: 12px 0 4px; color: var(--body); }
+#benchmark th, #benchmark td { padding: 5px 0; border-bottom: 1px solid var(--line); }
+#benchmark th:first-child { text-align: left; }
+#benchmark .caution { border-left: 3px solid var(--amber); padding-left: 10px; }
+#benchmark summary { margin: 4px 0 0; color: var(--action); font-size: .94rem; }
+#benchmark pre {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--paper);
+  border-radius: 8px;
+  overflow-x: auto;
+}

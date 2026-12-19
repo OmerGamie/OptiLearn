@@ -27,3 +27,9 @@ The [Makefile](../Makefile) links [sensor.c](../optilearn/sensor.c) with the [C 
 Both pipes share a two-second monotonic deadline with process exit. The adapter reads incrementally, allowing 2,048 bytes of stdout plus one byte to detect overflow. Any stderr, non-zero status, extra bytes, missing data or disagreement fails the check. A live child is killed and reaped on failure. The adapter returns the typed Python comparison only on exact agreement. No child output is rendered.
 
 A trace view checks the three selectable inputs before labelling the view. The first failure switches the entire view to Python simulation with a fixed explanation. Each new render starts fresh, including after a reload. Checks happen outside the SQLite transaction. No result or native status is stored in the attempt.
+
+## Benchmark boundary
+
+The developer runs [the separate build and CLI](BENCHMARKS.md). Only this CLI can launch the fixed optimised driver through the bounded process helper. It checks separate storage and native agreement before timing. The driver accepts only A and performs its own full-size preflight. Output is JSON on the CLI, independent of practice sessions.
+
+The [web route](../optilearn/web.py) selects the reviewed capture only for a completed A after native agreement and equal outputs on every selectable example. The [debrief](../optilearn/templates/benchmark.html) renders the sample and a native HTML disclosure. There is no public report route, compiler invocation or timing request. The capture and source digests keep the hand-written interpretation tied to one reviewed run. The B trace and summary explain the block. No performance data enters SQLite.

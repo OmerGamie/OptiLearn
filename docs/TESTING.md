@@ -6,7 +6,7 @@ Start at the project root with the [locked setup](../README.md#run-locally). Use
 uv lock --check --offline --cache-dir .uv-cache
 uv pip check --cache-dir .uv-cache
 .venv/bin/python -m playwright install --only-shell chromium
-make native
+make benchmark
 .venv/bin/python -m pytest -q
 ```
 
@@ -14,14 +14,16 @@ make native
 | --- | --- | --- |
 | Python reference alone | `.venv/bin/python -m pytest -q tests/test_reference.py` | Both contracts, exact steps, edge cases and invalid inputs |
 | Native semantics | `.venv/bin/python -m pytest -q tests/test_native.py` | After `make native`, checks both contracts, complete transcripts, seed 20261219, malformed arguments and process failures |
+| Benchmark | `.venv/bin/python -m pytest -q tests/test_benchmark.py` | Independent recomputation on the [capture](evidence/p22-captured-a.json) and a fresh CLI run, blocked B, bad replies, missing checks and noise flags |
+| Benchmark screens | `OPTILEARN_CAPTURE=p22 .venv/bin/python -m pytest -q tests/test_mission.py -k test_benchmark_view` | Refresh selected P2.2 screenshots on a temporary server. Use an unbuilt copy for fallback |
 | Instrumented correctness | `make sanitise` | Separate AddressSanitizer and UndefinedBehaviorSanitizer build, then the native test file. Requires compiler and runtime support |
 | Store | `.venv/bin/python -m pytest -q tests/test_store.py` | Competing submissions, a saved P1.2 row, reopening B and atomic replay |
 | Web and UI | `.venv/bin/python -m pytest -q -m browser` | Real Uvicorn on a free loopback port and real Chromium with reduced motion |
-| Compiler absent from PATH | `env PATH="$PWD/.venv/bin" .venv/bin/python -m pytest -q` | Run in an unbuilt checkout with Chromium installed. The 23 C-dependent checks skip. An existing binary still works without a compiler. |
+| Compiler absent from PATH | `env PATH="$PWD/.venv/bin" .venv/bin/python -m pytest -q` | Run in an unbuilt checkout with Chromium installed. The 25 C-dependent checks skip. An existing binary still works without a compiler. |
 | Capture current traces | `OPTILEARN_CAPTURE=p21 .venv/bin/python -m pytest -q -s tests/test_mission.py -k test_pair_views` | Saves three PNGs for the observed mode. Repeat with and without the build |
 | Refresh historical views | `OPTILEARN_CAPTURE=1 .venv/bin/python -m pytest -q` | Writes twelve files using P1.3 names. Use the historical source in a separate copy to preserve the record |
 
-The full suite requires a warning-clean C11 build and no skipped tests. For compiler-free practice omit `make native`. Native verification is then pending locally. The [input contract](MISSIONS.md#native-correctness-checks) gives direct runner commands. To inspect both states, start without a build, keep a prediction and look for **Python simulation only**. Run `make native` in another terminal and reload the trace. Check for **Native C matched the Python simulation at every step**. Repeat through the summary. The app never builds at request time.
+The full suite requires both warning-clean C11 builds and no skipped tests. Use `make benchmark` for both. With only `make native`, the two optimised driver tests skip. For compiler-free practice omit both build commands. Native verification is then pending locally. The [input contract](MISSIONS.md#native-correctness-checks) gives direct runner commands. To inspect both states, start without a build, keep a prediction and look for **Python simulation only**. Run `make native` in another terminal and reload the trace. Check for **Native C matched the Python simulation at every step**. After A, choose **See debrief** and open **Compiler evidence** by keyboard. Check the captured sample against [the report](BENCHMARKS.md). In B select one reading and verify timing remains blocked. Repeat through the summary. The app never builds at request time.
 
 The [browser checks](../tests/test_mission.py) examine response bodies including non-visible content, check the resource list, reject known answer strings and arrays, verify the unselected initial state and check that reviewer notes are outside the served tree. They compare both functions with the checked-in C file and, when present locally, the original specification. These checks supplement design review. String checks alone cannot detect every possible disclosure.
 
@@ -41,7 +43,7 @@ Run the [startup command](../README.md#run-locally). At 1440×900 and 1024×768,
 
 Check that a blank or whitespace-only reason blocks submission. Reload after committing to confirm that the choices remain and the reason disappears. Use Back after navigating away and check that a stale tab cannot replace the saved answer. The suite also holds a POST, drops its response after the server commits and retries. It uses temporary databases and synthetic inputs only.
 
-See the [P2.1 native and fallback checks](evidence/p21-checks.md), [P1.3 run](evidence/p13-checks.md), [P1.2 run](evidence/p12-checks.md) and [Python trace](MISSIONS.md#reproduce-the-python-simulation). The [P1.1 run](evidence/p11-checks.md) records the earlier preview.
+See the [P2.2 benchmark checks](evidence/p22-checks.md), [P2.1 native and fallback checks](evidence/p21-checks.md), [P1.3 run](evidence/p13-checks.md), [P1.2 run](evidence/p12-checks.md) and [Python trace](MISSIONS.md#reproduce-the-python-simulation). The [P1.1 run](evidence/p11-checks.md) records the earlier preview.
 
 ## Updating dependencies
 

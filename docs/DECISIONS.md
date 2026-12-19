@@ -34,3 +34,11 @@
 | Check intermediate states without changing the listing | Instrument copies of the loops or replay prefixes of the compiled listing | Replay lengths 0 through n with independent fresh storage. Extra work is small at eight readings. This depends on the specific loop bounds and reconstructs source-level operands. |
 | Reject invalid native data | Parse arbitrary output or compare a single canonical transcript | Compare every byte against the independent Python result. This catches changes to any field and requires both sides to keep the same format. |
 | Keep progress through a failed check | Block investigation or label the entire view as Python only | Stop native calls for that render, show a fixed explanation and retry on the next render. A developer must rebuild the ignored executable after C changes. |
+
+## 19 December 2026 · P2.2
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Keep the timing tied to inspectable machine code | Time prefix replay, instrument the listing or link a separate driver | Emit assembly at -O2, assemble it directly and call it across a translation unit boundary with LTO disabled. This includes call overhead but keeps trace reconstruction and checks out of the interval. |
+| Choose a reproducible workload | Time tiny teaching arrays or batch a fixed larger input | Reset independent 64 KiB buffers per batch, calibrate both and alternate 20 pairs. This measures repeated updates with warm data. Batch lengths can vary between runs. |
+| Offer immediate, honest feedback | Time on the web server or serve a reviewed sample | Show one pinned capture only at the checked A debrief. Preserve the noisy first run and its exact assembly. Updating it requires reviewing the numbers and annotations together. B and failed checks get no comparison. |

@@ -9,3 +9,5 @@ This prototype uses synthetic examples for local practice. Avoid entering person
 - Reset deletes the B row and replaces A in one transaction, keeping only the last reset attempt ID for retries. Example and index selections are temporary. Reloading the investigation starts at the main input and index zero. Closing a browser or clearing its cookie can leave an unreachable row on disk. There is no expiry job. To remove all local practice records, stop the server and remove the practice database and any SQLite sidecars from `data/`. This affects every local session using that file.
 
 Keep the database outside source control. This design is for one local prototype and offers no account isolation for people sharing a browser profile.
+
+The separate developer benchmark uses fixed synthetic integers. Its report records build identifiers, compiler, OS, architecture, UTC run time and measurements. It contains no session IDs, answers or learner timings. Keep generated reports local. The reviewed demo capture is shared across eligible A debriefs.
