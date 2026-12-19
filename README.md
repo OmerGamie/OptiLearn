@@ -2,9 +2,9 @@
 
 Can a calibration loop read a number once before the loop and still give the same result for every allowed input? Compare two storage contracts using identical C code. Predict correctness and speed separately, follow a Python trace checked against native C when available and write a rule for the next loop you encounter.
 
-![Mission A with both C loops, starting memory and an unanswered prediction](docs/evidence/p22-prediction-1440.png)
+![Mission A with both C loops, starting memory and an unanswered prediction](docs/evidence/p32-prediction-1440.png)
 
-[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p22-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [Compiler evidence](docs/evidence/p22-compiler-390.png) · [Verification](docs/evidence/p22-checks.md)
+[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p22-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [Compiler evidence](docs/evidence/p22-compiler-390.png) · [Practice question](docs/evidence/p32-review-390.png) · [Verification](docs/evidence/p33-checks.md)
 
 ## Run locally
 
@@ -50,14 +50,37 @@ cat build/local-a.json
 
 ## Verify
 
-Run `make benchmark` first for the full suite. It also runs `make native`. With no build, native-only cases skip. Install the Playwright browser once per required build. The tests start their own server on a temporary loopback port.
+Build the practice and assessment checks for the full suite. The benchmark target includes `make native`. With no build, native-only cases skip. Install the Playwright browser once per required build. The tests start their own server on a temporary loopback port.
 
 ```sh
+make benchmark
+make assessment
 .venv/bin/python -m playwright install --only-shell chromium
 .venv/bin/python -m pytest -q
 ```
 
 [Testing instructions](docs/TESTING.md) include `make sanitise`, reference-only checks, screenshot regeneration and platform limits.
+
+## Practice questions
+
+Confirm a prediction with a reason such as “The pointer stays the same.” The [review step](docs/evidence/p32-review-1440.png) asks one question before the trace. By default, local rules choose a fixed question and use a neutral one when the evidence is unclear. Keep your prediction or revise it once. The question carries no grade.
+
+See [how the rules work](docs/TUTOR.md) for fixed general reflection, a [synthetic developer view](docs/evidence/p32-diagnostic-1024.png) and limitations. The rules work without a trained model.
+
+### Try the experimental local AI selector
+
+After setup, train on the supplied synthetic explanations and start a fresh server.
+
+```sh
+.venv/bin/python -m optilearn.train_tutor
+OPTILEARN_TUTOR=local .venv/bin/python -m uvicorn optilearn.web:app --host 127.0.0.1 --port 8003
+```
+
+The [experimental selector](docs/evidence/p33-review-390.png) can misread a reason. It chooses only an existing question and uses general reflection when uncertain or unavailable. The [held-out comparison](docs/TUTOR.md#paired-evaluation) found macro F1 of 0.700 for the classifier and 0.422 for the rules on 32 synthetic texts. The classifier missed the intended topic on 13 texts, including 12 neutral fallbacks. This small test cannot predict learning outcomes. No external service or key is needed.
+
+## Lecturer materials
+
+The [curriculum map and key](docs/CURRICULUM.md) cover a baseline, familiar retention probes and two unfamiliar transfer forms. Each pair includes a valid and an invalid proposal. The [0–3 rubric](docs/RUBRIC.md) awards only the decision point automatically. Reasoning requires human review. These files contain answers and stay outside the practice interface. There is no assessment delivery or collection. See the [independent Python and C checks](docs/evidence/p31-checks.md).
 
 ## Three-minute standalone demo
 
@@ -71,12 +94,12 @@ The [paced rehearsal](tests/walkthrough.py) uses synthetic input and scheduled p
 
 ## Local practice data
 
-Reload in the same browser session to resume a confirmed step. A session cookie identifies the pair. The local SQLite file in `data/` holds choices and progress. Reasons and the rule go to the local server for validation and remain visible only in the current page. Reloading clears the text. Reset replaces both missions. See [data handling](docs/DATA.md).
+Reload in the same browser session to resume a confirmed step. A session cookie identifies the pair. The local SQLite file in `data/` holds choices, progress and the selected question ID. Experimental mode also records model version, confidence when computed and any fallback reason. The first reason can guide local selection. Reasons and the rule go to the local server for validation and remain visible only in the current page. Reloading clears the text. Reset replaces both missions. See [data handling](docs/DATA.md).
 
 ## Scope and contributions
 
-This independent practice prototype has no accounts, study enrolment or tutor. The browser shows a historical measurement for checked A. A fresh run requires the CLI. The [mission notes](docs/MISSIONS.md) explain the Python model, C checks and their limits. There is no claim of institutional affiliation, classroom use or learning gain.
+This independent practice prototype has no accounts or study enrolment. The browser shows a historical measurement for checked A. A fresh run requires the CLI. The [mission notes](docs/MISSIONS.md) explain the Python model, C checks and their limits. There is no claim of institutional affiliation, classroom use or learning gain.
 
-The supplied design brief defines the exercise and C examples. OpenAI Codex implemented the application, authored the interface, illustrations, tests and supporting records, and ran the documented checks. No independent educator review is claimed.
+The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, synthetic corpus, classifier, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
 
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Testing](docs/TESTING.md)

@@ -42,3 +42,28 @@
 | Keep the timing tied to inspectable machine code | Time prefix replay, instrument the listing or link a separate driver | Emit assembly at -O2, assemble it directly and call it across a translation unit boundary with LTO disabled. This includes call overhead but keeps trace reconstruction and checks out of the interval. |
 | Choose a reproducible workload | Time tiny teaching arrays or batch a fixed larger input | Reset independent 64 KiB buffers per batch, calibrate both and alternate 20 pairs. This measures repeated updates with warm data. Batch lengths can vary between runs. |
 | Offer immediate, honest feedback | Time on the web server or serve a reviewed sample | Show one pinned capture only at the checked A debrief. Preserve the noisy first run and its exact assembly. Updating it requires reviewing the numbers and annotations together. B and failed checks get no comparison. |
+
+## 20 December 2026 · P3.1
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Distinguish reasoning from memorising that overlap fails | Repeat the practice split or vary when the source is overwritten | Both transfer forms use overlap throughout. Reverse the traversal relative to the source cell. This makes order informative but cannot guarantee equal difficulty. |
+| Keep items inspectable without disclosing solutions | Serve a preview or keep the bank independent of the practice server | Each item reads the checked-in C listing also compiled by the developer harness. Keep membership unordered and keys separate. Delivery and order balancing remain future work. |
+| Preserve missing evidence | Give absent work zero or leave components unscored | Only a supplied choice gets automatic credit. A reason-presence flag distinguishes missing reasoning from pending review without storing prose. The primary mean requires both complete task totals, so exclusions need reporting. |
+
+## 20 December 2026 · P3.2
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Keep the same question after a retry without saving prose | Recompute on reload, retain the reason or save a fixed ID | Commit the versioned ID with the first choices. The ID can suggest a broad topic. Older rows retain their neutral question. |
+| Provide comparable response opportunities | Add a chat box or use the existing keep or revise action | Both selectors share one untimed review and the same controls. A keep indicates a choice only. It does not establish that the learner reasoned through the question. |
+| Keep selectors away from grades and unaided tasks | Expose a prompt endpoint or guard the existing transition | Check the server-owned practice mission and stage before selection and resumption. Pass only the first reason to a selector and accept only eligible bank wording. Conservative rules can miss useful cues. |
+| Inspect rule decisions without handling user data | Serve diagnostics in the app or generate a separate page | Render a local HTML file from fixed synthetic examples. It needs regeneration after changes and exposes no learner data or route. |
+
+## 20 December 2026 · P3.3
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Learn a question choice locally with a small synthetic set | Add a training stack or implement a small linear classifier | Use standard-library TF-IDF and full-batch softmax regression. The fitted JSON is small and reproducible. Word order, negation and unseen vocabulary remain weaknesses. |
+| Avoid giving credit for abstaining on difficult examples | Score only predictions made or include neutral outcomes | Use all held-out texts for both selectors. Count neutral as a miss and report coverage separately. The four-topic test does not measure when abstention is educationally preferable. |
+| Preserve review across retries and missing builds | Rerun selection, switch to rules or retain the original question and metadata | Keep rules as default and make the trained selector opt-in. Pin the reviewed model bytes. Fall back to neutral if unavailable. Save only the version, score if computed and a bounded reason code with the existing ID. This adds derived data and requires a new review for changed builds. |

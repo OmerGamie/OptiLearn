@@ -1,0 +1,65 @@
+seed	split	topic	first	paraphrase
+p01	train	pointer	The pointer stays put so the number stays put too.	A stationary pointer keeps the number constant.
+p02	train	pointer	Const on the factor pointer freezes its contents.	The contents must be fixed because factor is declared const.
+p03	train	pointer	There is no assignment to the address so the value must be stable.	The value is stable since the address is never reassigned.
+p04	train	pointer	Every pass sees the same address and therefore the same value.	Returning to the same address ensures an identical value each time.
+p05	train	pointer	Only out is written so the number behind factor cannot change.	Writes through out cannot affect what the factor pointer reads.
+p06	train	pointer	The pointer never moves which means the data is fixed.	A fixed pointer means fixed data.
+p07	train	pointer	The load always uses the same location so it must read the same thing.	Reading one memory location always gives identical contents.
+p08	train	pointer	Factor has no increment so its value is constant.	No pointer increment means the factor value stays constant.
+p09	train	pointer	The variable name stays the same so its contents are unchanged.	Using the same name for the read guarantees the same number.
+p10	train	pointer	The target cell is locked by the const qualifier.	Const means nobody can write to that cell.
+p11	train	pointer	A copy of the pointer would hold the original value forever.	Copying the address saves the number there permanently.
+p12	train	pointer	The reference is stable so every read must agree.	Keeping the reference unchanged makes the loaded value invariant.
+p13	test	pointer	Since factor is never redirected I expect a constant reading.	No redirection of factor means its reading remains steady.
+p14	test	pointer	The address is fixed at entry so the data cannot vary.	The initial address fixes the data for the whole call.
+p15	test	pointer	The asterisk always points at that box so the digit inside is frozen.	Same box means the digit inside cannot be different.
+p16	test	pointer	The pointer stays the same across iterations so I trust the load.	A repeat visit through this pointer guarantees the original contents.
+x01	train	example	My test passed so that proves the rewrite works.	A passing test proves the rewrite is correct.
+x02	train	example	The two arrays matched once and that settles it.	Matching arrays on one run show the loops always agree.
+x03	train	example	I tried a single input and both outputs matched so I am done.	One input gave equal outputs which is enough for me.
+x04	train	example	A single reading worked so any length will work.	Success with one element proves it for all lengths.
+x05	train	example	I only need the sample result to decide.	The result on this sample is enough evidence.
+x06	train	example	My example returned the expected numbers so there is no possible error.	Getting the expected numbers in my example rules out any error.
+x07	train	example	The empty case passed and I assume all cases pass.	Testing an empty list proves it for every list.
+x08	train	example	The demonstration arrays agree so this holds in general.	Equal outputs on the demo are proof of general agreement.
+x09	train	example	I ran it on zeros and it worked so all numbers must work.	The run with zeros passed and proves any numbers will pass.
+x10	train	example	A successful trial is enough to confirm the change.	One trial succeeded so I take that as proof.
+x11	train	example	The first result matches so the rest will match too.	Seeing the first result agree proves the remaining results agree.
+x12	train	example	It works on my chosen test so no more checks are needed.	No need to check further because my test passed.
+x13	test	example	I checked an odd length and that single test passed so it is settled.	My odd sized array had equal results so all sizes must agree.
+x14	test	example	No discrepancy appeared in the walkthrough and that is conclusive.	The walkthrough settles it because nothing diverged.
+x15	test	example	The sample matches by hand so I trust every run.	One hand calculation worked and that is enough.
+x16	test	example	It passed my boundary example so there is no need to reason about writes.	The boundary case came out right which proves all possible outputs match.
+s01	train	speed	Fewer memory loads guarantee faster code.	It will be faster because it needs fewer loads.
+s02	train	speed	Doing the read once always saves time.	Reading just once must cut the runtime.
+s03	train	speed	Less code inside the loop means less execution time.	A shorter loop body always takes less time.
+s04	train	speed	Caching eliminates repeated work so a speedup is certain.	The cache avoids repeated work which guarantees a speedup.
+s05	train	speed	One less operation on every pass has to make it quicker.	Fewer operations per pass always run quicker.
+s06	train	speed	The saved load must save a cycle every iteration.	Removing that load always reduces the cycle count.
+s07	train	speed	Moving work outside the loop must improve performance.	Performance must improve when the loop does less work.
+s08	train	speed	The processor has fewer instructions so it must finish faster.	Fewer instructions always make the processor finish sooner.
+s09	train	speed	The cached variable guarantees better speed than a memory access.	Replacing a memory access with a local variable always speeds things up.
+s10	train	speed	Precomputing the value removes a step so elapsed time must drop.	Eliminating a calculation means lower elapsed time for sure.
+s11	train	speed	The second loop is simpler so it is definitely faster.	Simpler source always runs faster.
+s12	train	speed	The runtime must fall since it avoids repeated reads.	Skipping repeated reads means a shorter runtime for sure.
+s13	test	speed	There are fewer dereferences so execution will be faster.	Less dereferencing guarantees a speedup on this machine.
+s14	test	speed	A hoisted expression must shave milliseconds off the job.	Pulling that expression out has to win on the clock.
+s15	test	speed	The saved value will fit a register so it always runs quicker.	Register reuse makes the new loop faster by definition.
+s16	test	speed	One fetch instead of many must reduce runtime.	Fetching once guarantees less waiting and better performance.
+e01	train	evidence	I am making a guess here.	This is my best guess.
+e02	train	evidence	I picked the option that felt right.	It just feels right to me.
+e03	train	evidence	I have no reason for my choice.	No particular reason behind my selection.
+e04	train	evidence	I am not sure what the code does.	I cannot explain the code yet.
+e05	train	evidence	I chose randomly because I was stuck.	I got stuck and picked at random.
+e06	train	evidence	This is based on intuition alone.	I went with my intuition.
+e07	train	evidence	I have no idea how to decide.	I really have no idea here.
+e08	train	evidence	The second version looks nice to me.	I like the look of the new version.
+e09	train	evidence	This was just a hunch on my part.	I followed a hunch without checking.
+e10	train	evidence	I copied what I think my friend would choose.	My friend would probably pick this.
+e11	train	evidence	I cannot tell yet and need more help.	I need help to make sense of this.
+e12	train	evidence	I picked the first option without thinking about it.	I went straight for the first choice.
+e13	test	evidence	I am trusting my gut on this one.	My gut tells me to go with it.
+e14	test	evidence	I guessed since the question confused me.	The question confused me so I took a guess.
+e15	test	evidence	I do not know how to justify my choice.	I cannot put my reason into words.
+e16	test	evidence	I like the shorter version because it looks tidy.	The cleaner layout appeals to me.

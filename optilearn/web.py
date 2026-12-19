@@ -1,6 +1,7 @@
 """Loopback practice lab serving the sensor pair."""
 
 from contextlib import asynccontextmanager
+import os
 from pathlib import Path
 from uuid import uuid4
 
@@ -13,6 +14,7 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import CLexer
 
+from . import local_tutor, tutor
 from .benchmark import captured_demo
 from .missions import EXAMPLES, READINGS, SENSOR_A, SENSOR_B, Mission
 from .native import NativeError, check
@@ -36,8 +38,15 @@ async def lifespan(app: FastAPI):
     yield
 
 
+def configured_selector() -> tutor.Selector:
+    name = os.getenv("OPTILEARN_TUTOR", "rules")
+    if name == "local":
+        return local_tutor.load()
+    return tutor.rules if name == "rules" else tutor.general
+
+
 app = FastAPI(openapi_url=None, lifespan=lifespan)
-app.state.store = PracticeStore(ROOT.parent / "data" / "practice.sqlite3")
+app.state.store = PracticeStore(ROOT.parent / "data" / "practice.sqlite3", selector=configured_selector())
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 templates = Jinja2Templates(directory=ROOT / "templates")
 
@@ -62,6 +71,8 @@ async def invalid_input(request: Request, exc: RequestValidationError):
 
 
 def _view(request: Request, command: Action | None = None) -> HTMLResponse:
+    if request.query_params:
+        return PlainTextResponse("Unexpected practice parameters.", status_code=422, headers=HEADERS)
     cookie = request.cookies.get(COOKIE)
     session = cookie or uuid4().hex
     try:
@@ -71,6 +82,10 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
 
     mission = SENSOR_B if pair.b else SENSOR_A
     attempt = pair.current
+    question = None
+    if attempt.stage == "review":
+        question = tutor.resume(mode="practice", task_id=mission.id, stage=attempt.stage,
+                                question_id=attempt.question_id)
     results = bool(pair.b and pair.b.finished)
     examples = []
     comparisons = {}
@@ -114,6 +129,8 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
             "headers": headers,
             "listings": LISTINGS,
             "attempt": attempt,
+            "question": question,
+            "local_ai": tutor.is_local(request.app.state.store.selector),
             "stage": attempt.stage,
             "examples": examples,
         },

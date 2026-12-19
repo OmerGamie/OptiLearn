@@ -5,6 +5,9 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from . import tutor
+from .missions import SENSOR_A, SENSOR_B
+
 
 class Model(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -51,6 +54,8 @@ class SavedAnswer(Model):
 class Attempt(Model):
     id: UUID
     first: SavedAnswer | None = None
+    question_id: str | None = None
+    model_info: tutor.ModelInfo | None = None
     revision: SavedAnswer | Literal["keep"] | None = None
     finished: bool = False
     reflected: bool = False
@@ -80,7 +85,7 @@ class Attempt(Model):
             return self.model_copy(update={"finished": True})
 
         if isinstance(command, Submit):
-            # Only these fields cross the persistence boundary.
+            # The submitted reason never becomes part of a saved answer.
             value = SavedAnswer(submission=command.submission, answer=command.answer)
             if command.action == "predict":
                 if self.first and self.first != value:
@@ -103,7 +108,7 @@ class Pair(Model):
     def current(self) -> Attempt:
         return self.b or self.a
 
-    def advance(self, command: Action) -> "Pair":
+    def advance(self, command: Action, *, selector: tutor.Selector = tutor.rules) -> "Pair":
         if command.action == "next":
             if command.attempt != self.a.id or not self.a.finished:
                 raise Conflict
@@ -122,4 +127,14 @@ class Pair(Model):
             return Pair(a=self.a, b=self.b.model_copy(update={"reflected": True}))
 
         updated = self.current.advance(command)
+        if command.action == "predict" and self.current.first is None:
+            # Select once, after validating the transition. Retries and revisions
+            # keep the first question even if the transient reason changes.
+            selection = tutor.select(
+                mode="practice", task_id=SENSOR_B.id if self.b else SENSOR_A.id,
+                stage=updated.stage, reason=command.reason, selector=selector,
+            )
+            updated = updated.model_copy(update={
+                "question_id": selection.question.id, "model_info": selection.model,
+            })
         return Pair(a=self.a, b=updated) if self.b else Pair(a=updated)

@@ -187,6 +187,8 @@ legend, label[for] { padding: 0; margin-bottom: 7px; font-size: .98rem; font-wei
 label[for] { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px; margin-top: 12px; cursor: text; }
 textarea { display: block; box-sizing: border-box; width: 100%; font: inherit; line-height: 1.35; padding: 8px 10px; color: var(--ink); border: 1px solid #96aca4; border-radius: 9px; resize: vertical; }
 #privacy { margin-top: 6px; }
+.decision #selector-note { font-size: .86rem; margin-top: 16px; color: var(--muted); }
+#selector-note + #tutor-prompt { margin-top: 10px; }
 #edit, .secondary { width: 100%; margin-top: 6px; }
 #status:empty { display: none; }
 #error { color: #903224; }

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+  <title>Practice questions · OptiLearn developer view</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f7f3; color: #162c2c; font: 1rem/1.5 system-ui, sans-serif; }
+    main { width: min(1080px, 92%); margin: 2rem auto; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -.035em; margin: .2rem 0; }
+    p { margin: .4rem 0; }
+    small, code { color: #00695e; font: 600 .85rem/1.5 monospace; }
+    small { text-transform: uppercase; letter-spacing: .05em; }
+    aside { background: #e2f5ee; padding: .9rem 1rem; border-radius: 10px; margin: 1.25rem 0; }
+    table { width: 100%; border-spacing: 0; border: 1px solid #d9e0dc; border-radius: 12px; background: white; }
+    th, td { text-align: left; padding: .9rem 1rem; vertical-align: top; }
+    td { border-top: 1px solid #d9e0dc; }
+    td:first-child { width: 32%; }
+    td:nth-child(2) { width: 23%; color: #80500c; }
+    td code { display: block; margin-top: .25rem; }
+    @media (max-width: 720px) {
+      table, tbody, tr, td { display: block; }
+      thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+      tr { padding: .85rem; }
+      tr + tr { border-top: 1px solid #d9e0dc; }
+      tr td:nth-child(n) { padding: .25rem 0; border: 0; width: auto; }
+      td::before { content: attr(data-label); display: block; font-weight: 650; font-size: .86rem; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <small>OptiLearn · Developer view</small>
+  <h1>Practice questions</h1>
+  <p>Synthetic explanations only · <code>{{ bank }}</code> · <code>{{ rules }}</code></p>
+  <p>The rules select a question from fixed wording. A match carries no grade.</p>
+  <aside><b>General reflection</b> · <code>{{ fixed.question.id }}</code>
+    <p>{{ fixed.question.text }}</p>For any non-empty practice reason. Both selectors use the neutral question on empty input.</aside>
+  <table aria-label="Rules on synthetic examples">
+    <thead><tr><th>First reason</th><th>Rule or fallback</th><th>Practice question</th></tr></thead>
+    <tbody>
+      {% for text, result in rows %}
+      <tr>
+        <td data-label="First reason">{{ text or "Empty input" }}</td>
+        <td data-label="Rule or fallback">{{ result.basis }}</td>
+        <td data-label="Practice question">{{ result.question.text }}<code>{{ result.question.id }} · {{ result.question.review }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</main>
+</body>
+</html>
