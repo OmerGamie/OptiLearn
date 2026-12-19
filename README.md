@@ -4,7 +4,7 @@ Can a calibration loop read a number once before the loop and still give the sam
 
 ![Mission A with both C loops, starting memory and an unanswered prediction](docs/evidence/p32-prediction-1440.png)
 
-[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p22-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [Compiler evidence](docs/evidence/p22-compiler-390.png) · [Practice question](docs/evidence/p32-review-390.png) · [Verification](docs/evidence/p33-checks.md)
+[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p41-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [Compiler evidence](docs/evidence/p22-compiler-390.png) · [Practice question](docs/evidence/p32-review-390.png) · [Privacy controls](docs/evidence/p41-privacy-390.png) · [Verification](docs/evidence/p41-checks.md)
 
 ## Run locally
 
@@ -94,12 +94,16 @@ The [paced rehearsal](tests/walkthrough.py) uses synthetic input and scheduled p
 
 ## Local practice data
 
-Reload in the same browser session to resume a confirmed step. A session cookie identifies the pair. The local SQLite file in `data/` holds choices, progress and the selected question ID. Experimental mode also records model version, confidence when computed and any fallback reason. The first reason can guide local selection. Reasons and the rule go to the local server for validation and remain visible only in the current page. Reloading clears the text. Reset replaces both missions. See [data handling](docs/DATA.md).
+Reload in the same browser session to resume a confirmed step. The local SQLite file in `data/` stores ordered practice events, choices, question details and execution references. The first reason can guide local question selection. By default, reasons and the closing rule clear on reload.
+
+Open **Privacy and exports** below the current action to download JSON or CSV, opt into saving future reasons for personal review, erase those reasons or delete the session. Reset discards both missions and switches saving off. Downloads remain under your control. Avoid entering personal information. See [retention and the data dictionary](docs/DATA.md).
+
+For a separate deterministic example, run `.venv/bin/python -m optilearn.fixtures`. [Reconstruct the synthetic pair](docs/DATA.md#reproduce-a-synthetic-pair) from the JSON under `build/synthetic/`. No browser, compiler or practice data is needed.
 
 ## Scope and contributions
 
 This independent practice prototype has no accounts or study enrolment. The browser shows a historical measurement for checked A. A fresh run requires the CLI. The [mission notes](docs/MISSIONS.md) explain the Python model, C checks and their limits. There is no claim of institutional affiliation, classroom use or learning gain.
 
-The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, synthetic corpus, classifier, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
+The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, synthetic corpus, classifier, event exports, fixtures, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
 
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Testing](docs/TESTING.md)

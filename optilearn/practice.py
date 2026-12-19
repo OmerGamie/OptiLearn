@@ -24,6 +24,7 @@ class Command(Model):
 
 
 class Submit(Command):
+    export_revision: Annotated[int, Field(strict=True, ge=1)] | None = None
     action: Literal["predict", "revise"]
     submission: UUID
     answer: Answer

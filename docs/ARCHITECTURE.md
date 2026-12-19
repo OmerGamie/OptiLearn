@@ -20,6 +20,12 @@ The server commits before rendering the [lab fragment](../optilearn/templates/la
 
 [Browser code](../optilearn/static/mission.js) activates controls, blocks duplicate submissions during a save, restores focus and keeps temporary reasons keyed by attempt and revision. The response policy restricts resources to this origin and prevents native form navigation. Reload renders the saved step. A restored history entry requests fresh state. See [local data handling](DATA.md).
 
+## Practice history and privacy
+
+The version 2 [store](../optilearn/store.py) migrates existing snapshots, commits each accepted transition and its event together, and guards the active pair with a single SQLite write lock. A new pair starts with a new export UUID and text saving disabled. The [version 1 event schema](../optilearn/events.py) also validates replay without calling the selector. Missing original timestamps on migrated attempts stay unknown. [Synthetic fixtures](../optilearn/fixtures.py) use a separate offline generator.
+
+Three JSON POST routes require the session cookie and current attempt ID. `/practice/privacy` changes permission for personal exports with a revision check. `/practice/export` returns a no-store JSON or CSV attachment assembled in memory. `/practice/delete` erases that session and expires its cookie. All reject extra fields. The browser keeps the permission revision in the current page and sends it on opted-in submissions. Only a matching, enabled revision can save a reason. The [data dictionary](DATA.md) describes withdrawal, deletion and retention limits.
+
 ## Practice question boundary
 
 On a newly accepted first prediction the practice transition calls the [tutor](TUTOR.md) with the active sensor ID, review stage and transient first reason. The startup setting selects local rules, fixed general reflection or an experimental classifier. The selector sees only the reason. The question ID and choices share one SQLite commit. The review template resolves the ID from the local bank after that commit. Reload and retry preserve the selection. A keep or revision ends review.
@@ -34,7 +40,7 @@ The [Makefile](../Makefile) links [sensor.c](../optilearn/sensor.c) with the [C 
 
 Both pipes share a two-second monotonic deadline with process exit. The adapter reads incrementally, allowing 2,048 bytes of stdout plus one byte to detect overflow. Any stderr, non-zero status, extra bytes, missing data or disagreement fails the check. A live child is killed and reaped on failure. The adapter returns the typed Python comparison only on exact agreement. No child output is rendered.
 
-A trace view checks the three selectable inputs before labelling the view. The first failure switches the entire view to Python simulation with a fixed explanation. Each new render starts fresh, including after a reload. Checks happen outside the SQLite transaction. No result or native status is stored in the attempt.
+A trace view checks the three selectable inputs before labelling the view. The first failure switches the entire view to Python simulation with a fixed explanation. Each new render starts fresh, including after a reload. Checks happen outside the SQLite transaction. After preparation the first view reference, engine and any eligible A capture ID attach to the existing action under a second lock. Later renders leave this historical evidence unchanged. The event holds no trace values or timings.
 
 ## Benchmark boundary
 

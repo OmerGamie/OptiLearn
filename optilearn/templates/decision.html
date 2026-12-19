@@ -28,11 +28,13 @@
 <textarea id="reason" name="reason" rows="2" maxlength="500" required spellcheck="false" aria-describedby="privacy"></textarea>
 <p id="privacy">
   {% if not answer and local_ai %}
-  Experimental local AI trained on synthetic examples may use your reason. Choices and selection details save locally.
-  {% else %}
-  {% if not answer %}Local rules may use your reason to choose a question. {% endif %}Choices and the question ID save locally.
+  Experimental local AI trained on synthetic examples may use your reason.
+  {% elif not answer and rules %}
+  Local rules may use your reason to choose a question.
+  {% elif not answer %}
+  The reflection question is fixed.
   {% endif %}
-  Text clears on reload.
+  Choices and question details save locally. <span id="reason-saving"></span>
 </p>
 {% endmacro %}
 
@@ -125,6 +127,7 @@
       <button type="submit" value="reset" class="{{ 'primary' if attempt.reflected else 'secondary' }}">{{ icon("reset") }} Reset and replay</button>
     </form>
     {% endif %}
+    <button type="button" id="data-open" aria-haspopup="dialog">{{ icon("lock") }} Privacy and exports</button>
   </div>
   <p id="status" role="status"></p>
   <p id="error" role="alert" hidden><span></span> <a href="/">Reload saved step</a></p>

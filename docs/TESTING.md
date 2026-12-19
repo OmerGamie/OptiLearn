@@ -93,3 +93,17 @@ After changing `pyproject.toml`, run `uv sync --cache-dir .uv-cache --python 3.1
 ```sh
 uv export --cache-dir .uv-cache --frozen --no-hashes --no-emit-project --no-annotate --output-file requirements-dev.txt
 ```
+
+## Event history and exports
+
+Run the following after the locked setup. For the full browser path with native references, build the native targets first.
+
+```sh
+.venv/bin/python -m optilearn.fixtures
+.venv/bin/python -m pytest -q tests/test_events.py
+OPTILEARN_CAPTURE=p41 .venv/bin/python -m pytest -q tests/test_events.py tests/test_mission.py -k 'test_events or data_controls or private_exports'
+```
+
+[Replay the synthetic JSON](DATA.md#reproduce-a-synthetic-pair). Run the generator twice to compare the JSON and CSV bytes. The [event tests](../tests/test_events.py) cover migration, competing requests, rollback, stale permission, erasure, session separation, schema failures, evidence references and hostile spreadsheet cell prefixes. The browser checks exercise real downloads, keyboard control, cancellation, confirmation and reload in temporary sessions. The capture variable refreshes the tablet and phone privacy views.
+
+In the [live lab](../README.md#run-locally), open **Privacy and exports**. Start with saving off. Commit a synthetic reason, turn saving on and revise. Only the revision should have text in the JSON. Withdraw permission and download again. Both reasons should be null and both choices should remain. Delete the session and verify the empty prediction. See the [P4.1 record](evidence/p41-checks.md) for the measured results and limitations.

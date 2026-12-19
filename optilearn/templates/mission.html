@@ -34,5 +34,34 @@
     </dl>
     <p>The arrows in the memory diagram show where the pointers lead.</p>
   </dialog>
+  <dialog id="data-panel" aria-labelledby="data-title">
+    <div class="row">
+      <h2 id="data-title">{{ icon("lock") }} Practice data</h2>
+      <form method="dialog"><button aria-label="Close practice data">{{ icon("close") }}</button></form>
+    </div>
+    <p>This browser can resume the current pair. Choices, question details and progress stay on this computer until reset or deletion.</p>
+    <section>
+      <h3>Save reasons for my export <span id="saving-state"></span></h3>
+      <p>Optional. Save future prediction and revision text for your own review in downloads. Avoid personal details. Your final rule always clears on reload.</p>
+      <button id="permission"></button>
+    </section>
+    <section>
+      <h3>Download this pair</h3>
+      <p>Files include any saved reasons. Deletion can’t remove copies you download.</p>
+      <div class="downloads">
+        <button data-format="json">Download JSON</button>
+        <button data-format="csv">Download CSV</button>
+      </div>
+    </section>
+    <section>
+      <button id="remove">Delete this session</button>
+      <div id="confirm-delete" hidden>
+        <p>Erase this pair, saved reasons and preferences? This cannot be undone.</p>
+        <button id="cancel-delete">Cancel</button>
+        <button id="erase">Delete permanently</button>
+      </div>
+    </section>
+    <p role="status" id="data-status"></p>
+  </dialog>
 </body>
 </html>

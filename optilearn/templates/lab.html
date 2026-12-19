@@ -14,7 +14,8 @@
     </div>
     <img src="/static/sensor.svg" alt="" width="376" height="148">
   </div>
-<div class="lab" data-attempt="{{ attempt.id }}" data-stage="{{ stage }}">
+<div class="lab" data-attempt="{{ attempt.id }}" data-stage="{{ stage }}"
+     data-revision="{{ privacy.revision }}" data-retain="{{ 'yes' if privacy.retain else 'no' }}">
   {% if results %}
   {% include "results.html" %}
   {% else %}

@@ -67,3 +67,13 @@
 | Learn a question choice locally with a small synthetic set | Add a training stack or implement a small linear classifier | Use standard-library TF-IDF and full-batch softmax regression. The fitted JSON is small and reproducible. Word order, negation and unseen vocabulary remain weaknesses. |
 | Avoid giving credit for abstaining on difficult examples | Score only predictions made or include neutral outcomes | Use all held-out texts for both selectors. Count neutral as a miss and report coverage separately. The four-topic test does not measure when abstention is educationally preferable. |
 | Preserve review across retries and missing builds | Rerun selection, switch to rules or retain the original question and metadata | Keep rules as default and make the trained selector opt-in. Pin the reviewed model bytes. Fall back to neutral if unavailable. Save only the version, score if computed and a bounded reason code with the existing ID. This adds derived data and requires a new review for changed builds. |
+
+## 20 December 2026 · P4.1
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Reproduce a pair without disrupting existing sessions | Replace snapshots or keep an event history alongside them | Write both atomically and verify replay from JSON. Version 1 snapshots expand into marked recovery events. Original times and unknown selectors cannot be inferred. |
+| Keep reasons private across retries and tabs | Always save them, or require an explicit, scoped permission | Default off. A revision check gates a separate reason column for personal exports. Withdrawal clears both missions but preserves choices. Previously downloaded copies remain outside the app. |
+| Preserve trace provenance without holding the write lock during C checks | Compute inside the transaction or attach the first checked view afterwards | Update the matching event once after checks. A failed or interrupted render may lack a reference. Deletion and replay cannot be undone by a late write. |
+| Keep exports useful with spreadsheet-like text | Omit free text from CSV or encode each authorised cell | Prefix a JSON string with literal letters. Standard CSV parsing then yields a text cell, even for leading operators or control characters. JSON is the canonical replay format. |
+| Keep synthetic records separate | Put examples into the practice database or generate offline | Fixed IDs and times in labelled, reproducible files under the ignored build directory. There is no web import, allocation or study activity. |
