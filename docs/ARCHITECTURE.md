@@ -6,7 +6,7 @@
 
 | Current step | Accepted action | Returned view |
 | --- | --- | --- |
-| Predict | `predict` with a submission ID, decision, speed, confidence and reason | First answer and a general reflection question |
+| Predict | `predict` with a submission ID, decision, speed, confidence and reason | First answer and one practice question |
 | Review | `keep` or one `revise` with the same fields as a prediction | Python trace, C check status and saved predictions |
 | Trace A | `finish` | Debrief with invariant and performance limitations |
 | Debrief A | `next` | New B prediction with its own attempt ID |
@@ -19,6 +19,12 @@
 The server commits before rendering the [lab fragment](../optilearn/templates/lab.html). Only a finalised decision triggers the [Python simulation](../optilearn/reference.py) for that mission. The [trace](../optilearn/templates/trace.html) renders three bounded examples from independent runs. Native radio groups select the example and index locally. A status region announces the current reads, writes and outputs. The [pair summary](../optilearn/templates/results.html) checks both main inputs and B’s one-reading example again. See [mission notes](MISSIONS.md).
 
 [Browser code](../optilearn/static/mission.js) activates controls, blocks duplicate submissions during a save, restores focus and keeps temporary reasons keyed by attempt and revision. The response policy restricts resources to this origin and prevents native form navigation. Reload renders the saved step. A restored history entry requests fresh state. See [local data handling](DATA.md).
+
+## Practice question boundary
+
+On a newly accepted first prediction the practice transition calls the [tutor](TUTOR.md) with the active sensor ID, review stage and transient first reason. The startup setting selects local rules or fixed general reflection. The selector sees only the reason. The question ID and choices share one SQLite commit. The review template resolves the ID from the local bank after that commit. Reload and retry preserve the selection. A keep or revision ends review.
+
+Selection and resumption reject other tasks, modes and stages before fallback. Practice routes reject query parameters and unrecognised command fields. There is no separate question endpoint. The [developer page generator](../optilearn/tutor_demo.py) uses only fixed examples and writes to standard output.
 
 ## Native correctness boundary
 

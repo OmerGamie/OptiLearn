@@ -28,6 +28,18 @@ For no skips, run `make benchmark` for both practice builds and `make assessment
 
 The [browser checks](../tests/test_mission.py) examine response bodies including non-visible content, check the resource list, reject known answer strings and arrays, verify the unselected initial state and check that reviewer notes are outside the served tree. They compare both functions with the checked-in C file and, when present locally, the original specification. These checks supplement design review. String checks alone cannot detect every possible disclosure.
 
+## Practice questions
+
+Run the focused checks and generate the [developer view](TUTOR.md#developer-view) after setup.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_tutor.py tests/test_mission.py -k tutor
+mkdir -p build
+.venv/bin/python -m optilearn.tutor_demo > build/tutor.html
+```
+
+To refresh the seven [P3.2 captures](evidence/p32-checks.md), prefix the focused pytest command with `OPTILEARN_CAPTURE=p32` after the native builds. Check an initial prediction without a prompt, one question after commitment, the same wording after reload, and no second question on revision. Restart with `OPTILEARN_TUTOR=general` and use a fresh session to compare the fixed question. Both modes use one self-paced keep or revision. Check the synthetic page directly from disk.
+
 ## Assessment bank
 
 After setup, run `make assessment` whenever a listing or contract changes. It compiles the [fixed harness](../tests/assessment_runner.c) and runs the [bank and scoring tests](../tests/test_assessment.py) and [reference and native tests](../tests/test_assessment_native.py). To recheck an existing build and inspect individual lecturer examples, run

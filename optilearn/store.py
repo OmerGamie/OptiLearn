@@ -5,13 +5,15 @@ from pathlib import Path
 import sqlite3
 from uuid import uuid4
 
+from . import tutor
 from .missions import SENSOR_A, SENSOR_B
 from .practice import Action, Attempt, Conflict, Pair
 
 
 class PracticeStore:
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, selector: tutor.Selector = tutor.rules):
         self.path = path
+        self.selector = selector
 
     def initialise(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -59,7 +61,7 @@ class PracticeStore:
             if not command or (command.action == "reset" and str(command.attempt) == previous):
                 return pair
 
-            updated = pair.advance(command)
+            updated = pair.advance(command, selector=self.selector)
             if updated == pair:
                 return pair
             if command.action == "reset":

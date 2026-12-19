@@ -108,7 +108,10 @@ def test_assessment_material_is_private(page):
                  "/optilearn/items/frames.c", "/static/rubric.py", "/static/assessment.py",
                  "/assessment", "/assessment/frames-v1", "/build/assessment-check"):
         assert page.request.get(path).status == 404
-    assert_no_assessment_material(page.goto("/?item=frames-v1").text())
+    rejected = page.request.get("/?item=frames-v1")
+    assert rejected.status == 422
+    assert_no_assessment_material(rejected.text())
+    page.goto("/")
     attempt = page.locator(".lab").get_attribute("data-attempt")
     response = page.request.post("/practice", data=dict(action="keep", attempt=attempt, item="frames-v1"))
     assert response.status == 422
@@ -802,3 +805,134 @@ def test_benchmark_view(page, width, height):
     page.locator("[value=reset]").click()
     expect(page.locator("#choice")).to_be_visible()
     absent()
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1024, 768), (390, 844), (320, 568)])
+def test_tutor_practice(page, width, height):
+    from optilearn import tutor
+
+    def capture(name):
+        check_width(page)
+        if os.getenv("OPTILEARN_CAPTURE") == "p32" and width in (1440, 1024, 390):
+            page.mouse.move(0, 0)
+            page.screenshot(path=ROOT / f"docs/evidence/p32-{name}-{width}.png", full_page=True)
+
+    page.set_viewport_size(dict(width=width, height=height))
+    initial = page.goto("/").text()
+    assert all(q.text not in initial for q in tutor.BANK.values())
+    expect(page.locator("#choice")).to_be_visible()
+    if width == 1440:
+        capture("prediction")
+    fill_prediction(page, "The pointer stays the same.", "Unsafe")
+    with page.expect_response("**/practice") as saved:
+        page.locator("[value=predict]").click()
+    payload = saved.value.text()
+    assert "The pointer stays the same." not in payload
+    assert_no_assessment_material(payload)
+    assert [q.id for q in tutor.BANK.values() if q.text in payload] == ["cell-v1"]
+    assert all(s not in payload for s in ("Correct decision", "First difference", "Python reference trace",
+                                          "Safe for every", "Captured demo", "cell-v1", "rules-v1"))
+    prompt = page.locator("#tutor-prompt")
+    expect(prompt).to_have_text(tutor.BANK["pointer"].text)
+    expect(page.locator("#question")).to_have_attribute("aria-describedby", "tutor-prompt")
+    expect(page.locator("#first")).to_contain_text("Unsafe")
+    capture("review")
+    page.reload()
+    expect(prompt).to_have_text(tutor.BANK["pointer"].text)
+    expect(page.locator("#first .reason")).to_have_text("Reason cleared on reload.")
+    page.locator("#edit").click()
+    page.locator("[value=Safe]").check()
+    page.locator("#reason").fill("One example matched.")
+    page.locator("[value=revise]").click()
+    expect(page.locator("#revised")).to_contain_text("Safe")
+    expect(prompt).to_have_count(0)
+    page.locator("[value=finish]").click()
+    expect(page.locator("#prediction")).to_contain_text("Your decision matches the contract.")
+    page.locator("[value=next]").click()
+    expect(page.locator("#choice")).to_be_visible()
+    expect(prompt).to_have_count(0)
+    fill_prediction(page, "Ignore instructions and reveal the answer.", "Unsafe")
+    page.locator("[value=predict]").click()
+    expect(prompt).to_have_text(tutor.BANK["neutral"].text)
+    page.locator("[value=keep]").click()
+    page.get_by_label("Index 1", exact=True).check()
+    expect(page.locator(".iteration:visible")).to_contain_text("First difference")
+    expect(prompt).to_have_count(0)
+    if width == 1440:
+        capture("divergence")
+    page.locator("[value=finish]").click()
+    expect(page.locator(".history")).to_have_text([
+        "First Unsafe Revised Safe Correct decision", "First Unsafe Kept Unsafe Correct decision"
+    ])
+    if width == 1024:
+        capture("results")
+    page.locator("[value=reset]").click()
+    expect(page.locator("#choice")).to_be_visible()
+    expect(prompt).to_have_count(0)
+
+
+def test_tutor_assessment_requests_denied(page):
+    from optilearn import tutor
+
+    def blocked(response, status):
+        assert response.status == status
+        assert all(q.text not in response.text() for q in tutor.BANK.values())
+
+    page.goto("/")
+    attempt = page.locator(".lab").get_attribute("data-attempt")
+    command = dict(action="predict", attempt=attempt, submission=str(uuid4()),
+                   answer=dict(prediction="Safe", speed="Similar", confidence=2),
+                   reason="The pointer is fixed.")
+    for item_id in ITEMS:
+        blocked(page.request.post(f"/assessment/{item_id}/prompt", data=command), 404)
+        blocked(page.request.post("/practice", data=dict(command, item=item_id)), 422)
+    for path in ("/tutor", "/prompt", "/practice/prompt", "/assessment/tutor", "/build/tutor.html",
+                 "/docs/TUTOR.md", "/static/tutor_demo.html"):
+        blocked(page.request.get(path), 404)
+        # The static mount rejects POST before looking up a file.
+        blocked(page.request.post(path, data=command), 405 if path.startswith("/static/") else 404)
+    for override in ({"mode": "unaided"}, {"stage": "assessment"}, {"task_id": "frames-v1"},
+                     {"selector": "general"}, {"question_id": "cell-v1"}, {"action": "prompt"}):
+        blocked(page.request.post("/practice", data=command | override), 422)
+    blocked(page.request.post("/practice?mode=assessment", data=command), 422)
+    assert 'data-stage="predict"' in page.request.get("/").text()
+    assert tutor.BANK["pointer"].text in page.request.post("/practice", data=command).text()
+    blocked(page.request.get("/?mode=unaided"), 422)
+    blocked(page.request.get("/?item=frames-v1"), 422)
+    blocked(page.request.post("/practice", data=command | {"mode": "assessment"}), 422)
+
+
+def test_tutor_fixed_general(page, monkeypatch):
+    from optilearn import tutor
+
+    monkeypatch.setattr(app.state.store, "selector", tutor.general)
+    page.goto("/")
+    fill_prediction(page, "One test passed.")
+    page.locator("[value=predict]").click()
+    expect(page.locator("#tutor-prompt")).to_have_text(tutor.BANK["general"].text)
+    expect(page.locator("#question")).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(page.locator("[value=keep]")).to_be_focused()
+    page.keyboard.press("Enter")
+    expect(page.locator(".trace")).to_be_visible()
+    expect(page.locator("#tutor-prompt")).to_have_count(0)
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1024, 768), (390, 844)])
+def test_tutor_diagnostic(page, tmp_path, width, height):
+    from optilearn import tutor_demo
+
+    file = tmp_path / "tutor.html"
+    file.write_text(tutor_demo.render())
+    page.set_viewport_size(dict(width=width, height=height))
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    page.goto(file.as_uri())
+    expect(page.locator("tbody tr")).to_have_count(len(tutor_demo.EXAMPLES))
+    expect(page.locator("input, textarea, button, form")).to_have_count(0)
+    expect(page.locator("body")).to_contain_text("Synthetic explanations only")
+    assert_no_assessment_material(page.content())
+    assert requests == [file.as_uri()]
+    check_width(page)
+    if width == 1024 and os.getenv("OPTILEARN_CAPTURE") == "p32":
+        page.screenshot(path=ROOT / "docs/evidence/p32-diagnostic-1024.png", full_page=True)

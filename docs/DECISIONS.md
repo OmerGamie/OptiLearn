@@ -50,3 +50,12 @@
 | Distinguish reasoning from memorising that overlap fails | Repeat the practice split or vary when the source is overwritten | Both transfer forms use overlap throughout. Reverse the traversal relative to the source cell. This makes order informative but cannot guarantee equal difficulty. |
 | Keep items inspectable without disclosing solutions | Serve a preview or keep the bank independent of the practice server | Each item reads the checked-in C listing also compiled by the developer harness. Keep membership unordered and keys separate. Delivery and order balancing remain future work. |
 | Preserve missing evidence | Give absent work zero or leave components unscored | Only a supplied choice gets automatic credit. A reason-presence flag distinguishes missing reasoning from pending review without storing prose. The primary mean requires both complete task totals, so exclusions need reporting. |
+
+## 20 December 2026 · P3.2
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Keep the same question after a retry without saving prose | Recompute on reload, retain the reason or save a fixed ID | Commit the versioned ID with the first choices. The ID can suggest a broad topic. Older rows retain their neutral question. |
+| Provide comparable response opportunities | Add a chat box or use the existing keep or revise action | Both selectors share one untimed review and the same controls. A keep indicates a choice only. It does not establish that the learner reasoned through the question. |
+| Keep selectors away from grades and unaided tasks | Expose a prompt endpoint or guard the existing transition | Check the server-owned practice mission and stage before selection and resumption. Pass only the first reason to a selector and accept only eligible bank wording. Conservative rules can miss useful cues. |
+| Inspect rule decisions without handling user data | Serve diagnostics in the app or generate a separate page | Render a local HTML file from fixed synthetic examples. It needs regeneration after changes and exposes no learner data or route. |

@@ -2,9 +2,9 @@
 
 Can a calibration loop read a number once before the loop and still give the same result for every allowed input? Compare two storage contracts using identical C code. Predict correctness and speed separately, follow a Python trace checked against native C when available and write a rule for the next loop you encounter.
 
-![Mission A with both C loops, starting memory and an unanswered prediction](docs/evidence/p22-prediction-1440.png)
+![Mission A with both C loops, starting memory and an unanswered prediction](docs/evidence/p32-prediction-1440.png)
 
-[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p22-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [Compiler evidence](docs/evidence/p22-compiler-390.png) · [Verification](docs/evidence/p22-checks.md)
+[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p22-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [Compiler evidence](docs/evidence/p22-compiler-390.png) · [Practice question](docs/evidence/p32-review-390.png) · [Verification](docs/evidence/p32-checks.md)
 
 ## Run locally
 
@@ -61,6 +61,12 @@ make assessment
 
 [Testing instructions](docs/TESTING.md) include `make sanitise`, reference-only checks, screenshot regeneration and platform limits.
 
+## Practice questions
+
+Confirm a prediction with a reason such as “The pointer stays the same.” The [review step](docs/evidence/p32-review-1440.png) asks one question before the trace. Local rules choose from six fixed questions and use a neutral one when the evidence is unclear. Keep your prediction or revise it once. The question carries no grade.
+
+See [how the rules work](docs/TUTOR.md) for fixed general reflection, a [synthetic developer view](docs/evidence/p32-diagnostic-1024.png) and limitations. The selector uses no AI model.
+
 ## Lecturer materials
 
 The [curriculum map and key](docs/CURRICULUM.md) cover a baseline, familiar retention probes and two unfamiliar transfer forms. Each pair includes a valid and an invalid proposal. The [0–3 rubric](docs/RUBRIC.md) awards only the decision point automatically. Reasoning requires human review. These files contain answers and stay outside the practice interface. There is no assessment delivery or collection. See the [independent Python and C checks](docs/evidence/p31-checks.md).
@@ -77,12 +83,12 @@ The [paced rehearsal](tests/walkthrough.py) uses synthetic input and scheduled p
 
 ## Local practice data
 
-Reload in the same browser session to resume a confirmed step. A session cookie identifies the pair. The local SQLite file in `data/` holds choices and progress. Reasons and the rule go to the local server for validation and remain visible only in the current page. Reloading clears the text. Reset replaces both missions. See [data handling](docs/DATA.md).
+Reload in the same browser session to resume a confirmed step. A session cookie identifies the pair. The local SQLite file in `data/` holds choices, progress and the selected question ID. The first reason can guide local selection. Reasons and the rule go to the local server for validation and remain visible only in the current page. Reloading clears the text. Reset replaces both missions. See [data handling](docs/DATA.md).
 
 ## Scope and contributions
 
-This independent practice prototype has no accounts, study enrolment or tutor. The browser shows a historical measurement for checked A. A fresh run requires the CLI. The [mission notes](docs/MISSIONS.md) explain the Python model, C checks and their limits. There is no claim of institutional affiliation, classroom use or learning gain.
+This independent practice prototype has no accounts or study enrolment. The browser shows a historical measurement for checked A. A fresh run requires the CLI. The [mission notes](docs/MISSIONS.md) explain the Python model, C checks and their limits. There is no claim of institutional affiliation, classroom use or learning gain.
 
-The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
+The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
 
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Testing](docs/TESTING.md)
