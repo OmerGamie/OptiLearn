@@ -42,3 +42,11 @@
 | Keep the timing tied to inspectable machine code | Time prefix replay, instrument the listing or link a separate driver | Emit assembly at -O2, assemble it directly and call it across a translation unit boundary with LTO disabled. This includes call overhead but keeps trace reconstruction and checks out of the interval. |
 | Choose a reproducible workload | Time tiny teaching arrays or batch a fixed larger input | Reset independent 64 KiB buffers per batch, calibrate both and alternate 20 pairs. This measures repeated updates with warm data. Batch lengths can vary between runs. |
 | Offer immediate, honest feedback | Time on the web server or serve a reviewed sample | Show one pinned capture only at the checked A debrief. Preserve the noisy first run and its exact assembly. Updating it requires reviewing the numbers and annotations together. B and failed checks get no comparison. |
+
+## 20 December 2026 · P3.1
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Distinguish reasoning from memorising that overlap fails | Repeat the practice split or vary when the source is overwritten | Both transfer forms use overlap throughout. Reverse the traversal relative to the source cell. This makes order informative but cannot guarantee equal difficulty. |
+| Keep items inspectable without disclosing solutions | Serve a preview or keep the bank independent of the practice server | Each item reads the checked-in C listing also compiled by the developer harness. Keep membership unordered and keys separate. Delivery and order balancing remain future work. |
+| Preserve missing evidence | Give absent work zero or leave components unscored | Only a supplied choice gets automatic credit. A reason-presence flag distinguishes missing reasoning from pending review without storing prose. The primary mean requires both complete task totals, so exclusions need reporting. |

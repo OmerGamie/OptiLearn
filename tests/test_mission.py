@@ -15,6 +15,7 @@ import pytest
 import uvicorn
 
 from optilearn import native
+from optilearn.assessment import ITEMS
 from optilearn.store import PracticeStore
 from optilearn.web import app
 
@@ -61,6 +62,13 @@ def page(browser, origin):
     assert not errors
 
 
+def assert_no_assessment_material(payload):
+    for item in ITEMS.values():
+        assert item.id not in payload and item.title not in payload
+        assert item.question not in payload
+    assert "transfer-x" not in payload and "transfer-y" not in payload
+
+
 def test_initial_payload_is_public_material_only(page, origin):
     responses = []
     page.on("response", responses.append)
@@ -83,6 +91,7 @@ def test_initial_payload_is_public_material_only(page, origin):
         assert response.url.startswith(origin + "/")
         assert urlsplit(response.url).path in paths
         assert response.status == 200
+        assert_no_assessment_material(response.text())
         payload = response.text().lower()
         assert not re.search(r"4\s*,\s*(5\s*,\s*6|7\s*,\s*8)", payload)
         for private in ("verdict", "first_divergence", "correct_answer", "sensor-b-v1",
@@ -92,6 +101,18 @@ def test_initial_payload_is_public_material_only(page, origin):
     assert page.request.get("/docs/MISSIONS.md").status == 404
     assert page.request.get("/docs/evidence/p22-captured-a.json").status == 404
     assert page.request.get("/openapi.json").status == 404
+
+
+def test_assessment_material_is_private(page):
+    for path in ("/docs/RUBRIC.md", "/docs/CURRICULUM.md", "/optilearn/rubric.py",
+                 "/optilearn/items/frames.c", "/static/rubric.py", "/static/assessment.py",
+                 "/assessment", "/assessment/frames-v1", "/build/assessment-check"):
+        assert page.request.get(path).status == 404
+    assert_no_assessment_material(page.goto("/?item=frames-v1").text())
+    attempt = page.locator(".lab").get_attribute("data-attempt")
+    response = page.request.post("/practice", data=dict(action="keep", attempt=attempt, item="frames-v1"))
+    assert response.status == 422
+    assert_no_assessment_material(response.text())
 
 
 def test_c_source_matches_listing_and_includes(page):
@@ -659,6 +680,7 @@ def test_pair_order_no_early_feedback_and_retries(page):
     def post(attempt, action, expected=200, **extra):
         response = page.request.post("/practice", data=dict(action=action, attempt=attempt, **extra))
         assert response.status == expected
+        assert_no_assessment_material(response.text())
         assert marker not in response.text()
         return response.text()
 
@@ -709,9 +731,12 @@ def test_benchmark_view(page, width, height):
 
     def capture(name):
         check_width(page)
-        if os.getenv("OPTILEARN_CAPTURE") == "p22" and width in (1440, 1024, 390):
+        label = os.getenv("OPTILEARN_CAPTURE")
+        if label == "p31" and name not in ("prediction", "divergence", "results", "blocked"):
+            return
+        if label in ("p22", "p31") and width in (1440, 1024, 390):
             page.mouse.move(0, 0)
-            page.screenshot(path=ROOT / f"docs/evidence/p22-{name}-{width}.png", full_page=True)
+            page.screenshot(path=ROOT / f"docs/evidence/{label}-{name}-{width}.png", full_page=True)
 
     page.set_viewport_size({"width": width, "height": height})
     assert page.goto("/").status == 200

@@ -33,3 +33,9 @@ A trace view checks the three selectable inputs before labelling the view. The f
 The developer runs [the separate build and CLI](BENCHMARKS.md). Only this CLI can launch the fixed optimised driver through the bounded process helper. It checks separate storage and native agreement before timing. The driver accepts only A and performs its own full-size preflight. Output is JSON on the CLI, independent of practice sessions.
 
 The [web route](../optilearn/web.py) selects the reviewed capture only for a completed A after native agreement and equal outputs on every selectable example. The [debrief](../optilearn/templates/benchmark.html) renders the sample and a native HTML disclosure. There is no public report route, compiler invocation or timing request. The capture and source digests keep the hand-written interpretation tied to one reviewed run. The B trace and summary explain the block. No performance data enters SQLite.
+
+## Assessment material
+
+The [bank](../optilearn/assessment.py) exposes immutable, explicitly named learner fields and unordered form membership. Only checked-in [item listings](../optilearn/items/) supply the C text. The [key and scorer](../optilearn/rubric.py) are separate. Neither module is imported by the practice server. No item, score, explanation or assessment state enters the practice database. There is no assessment endpoint. Anyone who has the repository can see lecturer material.
+
+The test-only [C harness](../tests/assessment_runner.c) includes those exact listings and makes a fresh copy of storage for each call. The [Python checks](../tests/test_assessment_native.py) determine which cells follow the source write mathematically and compare both final arrays via the same bounded process helper as practice. No assessment trace or timing is generated. See [reproduction](TESTING.md#assessment-bank) and [scoring boundaries](RUBRIC.md).

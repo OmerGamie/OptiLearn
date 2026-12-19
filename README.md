@@ -50,14 +50,20 @@ cat build/local-a.json
 
 ## Verify
 
-Run `make benchmark` first for the full suite. It also runs `make native`. With no build, native-only cases skip. Install the Playwright browser once per required build. The tests start their own server on a temporary loopback port.
+Build the practice and assessment checks for the full suite. The benchmark target includes `make native`. With no build, native-only cases skip. Install the Playwright browser once per required build. The tests start their own server on a temporary loopback port.
 
 ```sh
+make benchmark
+make assessment
 .venv/bin/python -m playwright install --only-shell chromium
 .venv/bin/python -m pytest -q
 ```
 
 [Testing instructions](docs/TESTING.md) include `make sanitise`, reference-only checks, screenshot regeneration and platform limits.
+
+## Lecturer materials
+
+The [curriculum map and key](docs/CURRICULUM.md) cover a baseline, familiar retention probes and two unfamiliar transfer forms. Each pair includes a valid and an invalid proposal. The [0–3 rubric](docs/RUBRIC.md) awards only the decision point automatically. Reasoning requires human review. These files contain answers and stay outside the practice interface. There is no assessment delivery or collection. See the [independent Python and C checks](docs/evidence/p31-checks.md).
 
 ## Three-minute standalone demo
 
@@ -77,6 +83,6 @@ Reload in the same browser session to resume a confirmed step. A session cookie 
 
 This independent practice prototype has no accounts, study enrolment or tutor. The browser shows a historical measurement for checked A. A fresh run requires the CLI. The [mission notes](docs/MISSIONS.md) explain the Python model, C checks and their limits. There is no claim of institutional affiliation, classroom use or learning gain.
 
-The supplied design brief defines the exercise and C examples. OpenAI Codex implemented the application, authored the interface, illustrations, tests and supporting records, and ran the documented checks. No independent educator review is claimed.
+The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
 
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Testing](docs/TESTING.md)

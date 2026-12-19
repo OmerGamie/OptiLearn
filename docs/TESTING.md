@@ -1,4 +1,4 @@
-# Reproducing the sensor pair
+# Reproducing the practice and assessment checks
 
 Start at the project root with the [locked setup](../README.md#run-locally). Use Python 3.11+ and a local environment where Chromium can launch and Uvicorn can bind to 127.0.0.1. No running development server is needed for pytest.
 
@@ -7,6 +7,7 @@ uv lock --check --offline --cache-dir .uv-cache
 uv pip check --cache-dir .uv-cache
 .venv/bin/python -m playwright install --only-shell chromium
 make benchmark
+make assessment
 .venv/bin/python -m pytest -q
 ```
 
@@ -16,16 +17,29 @@ make benchmark
 | Native semantics | `.venv/bin/python -m pytest -q tests/test_native.py` | After `make native`, checks both contracts, complete transcripts, seed 20261219, malformed arguments and process failures |
 | Benchmark | `.venv/bin/python -m pytest -q tests/test_benchmark.py` | Independent recomputation on the [capture](evidence/p22-captured-a.json) and a fresh CLI run, blocked B, bad replies, missing checks and noise flags |
 | Benchmark screens | `OPTILEARN_CAPTURE=p22 .venv/bin/python -m pytest -q tests/test_mission.py -k test_benchmark_view` | Refresh selected P2.2 screenshots on a temporary server. Use an unbuilt copy for fallback |
-| Instrumented correctness | `make sanitise` | Separate AddressSanitizer and UndefinedBehaviorSanitizer build, then the native test file. Requires compiler and runtime support |
+| Instrumented correctness | `make sanitise` | Builds both correctness runners under AddressSanitizer and UndefinedBehaviorSanitizer, then tests both. Requires compiler and runtime support |
 | Store | `.venv/bin/python -m pytest -q tests/test_store.py` | Competing submissions, a saved P1.2 row, reopening B and atomic replay |
 | Web and UI | `.venv/bin/python -m pytest -q -m browser` | Real Uvicorn on a free loopback port and real Chromium with reduced motion |
-| Compiler absent from PATH | `env PATH="$PWD/.venv/bin" .venv/bin/python -m pytest -q` | Run in an unbuilt checkout with Chromium installed. The 25 C-dependent checks skip. An existing binary still works without a compiler. |
+| Compiler absent from PATH | `env PATH="$PWD/.venv/bin" .venv/bin/python -m pytest -q` | Run in an unbuilt checkout with Chromium installed. The 34 C-dependent checks skip. An existing binary still works without a compiler. |
 | Capture current traces | `OPTILEARN_CAPTURE=p21 .venv/bin/python -m pytest -q -s tests/test_mission.py -k test_pair_views` | Saves three PNGs for the observed mode. Repeat with and without the build |
 | Refresh historical views | `OPTILEARN_CAPTURE=1 .venv/bin/python -m pytest -q` | Writes twelve files using P1.3 names. Use the historical source in a separate copy to preserve the record |
 
-The full suite requires both warning-clean C11 builds and no skipped tests. Use `make benchmark` for both. With only `make native`, the two optimised driver tests skip. For compiler-free practice omit both build commands. Native verification is then pending locally. The [input contract](MISSIONS.md#native-correctness-checks) gives direct runner commands. To inspect both states, start without a build, keep a prediction and look for **Python simulation only**. Run `make native` in another terminal and reload the trace. Check for **Native C matched the Python simulation at every step**. After A, choose **See debrief** and open **Compiler evidence** by keyboard. Check the captured sample against [the report](BENCHMARKS.md). In B select one reading and verify timing remains blocked. Repeat through the summary. The app never builds at request time.
+For no skips, run `make benchmark` for both practice builds and `make assessment` for the item harness. With only `make native`, two optimised driver tests and nine assessment checks skip. For compiler-free practice omit the builds. Native verification is then pending locally. The [input contract](MISSIONS.md#native-correctness-checks) gives direct runner commands. To inspect both states, start without a build, keep a prediction and look for **Python simulation only**. Run `make native` in another terminal and reload the trace. Check for **Native C matched the Python simulation at every step**. After A, choose **See debrief** and open **Compiler evidence** by keyboard. Check the captured sample against [the report](BENCHMARKS.md). In B select one reading and verify timing remains blocked. Repeat through the summary. The app never builds at request time.
 
 The [browser checks](../tests/test_mission.py) examine response bodies including non-visible content, check the resource list, reject known answer strings and arrays, verify the unselected initial state and check that reviewer notes are outside the served tree. They compare both functions with the checked-in C file and, when present locally, the original specification. These checks supplement design review. String checks alone cannot detect every possible disclosure.
+
+## Assessment bank
+
+After setup, run `make assessment` whenever a listing or contract changes. It compiles the [fixed harness](../tests/assessment_runner.c) and runs the [bank and scoring tests](../tests/test_assessment.py) and [reference and native tests](../tests/test_assessment_native.py). To recheck an existing build and inspect individual lecturer examples, run
+
+```sh
+.venv/bin/python -m pytest -q tests/test_assessment.py tests/test_assessment_native.py
+build/assessment-check points-37-v1 3 5 1 7
+build/assessment-check frames-v1 6 2 5
+.venv/bin/python -m pytest -q tests/test_mission.py -k 'initial_payload or assessment_material or pair_order'
+```
+
+After the ID supply a scalar only for a separate cell, then 0–8 values. Numbers are unsigned unpadded decimal integers in 0–99. Invalid calls exit 2. The first line is the original final array and the second the proposal in array order. Two empty lines represent empty outputs. The [curriculum](CURRICULUM.md) explains why outputs agree or differ. The [P3.1 record](evidence/p31-checks.md) includes browser checks and limits. To refresh the four captures on a temporary loopback server after all builds, run `OPTILEARN_CAPTURE=p31 .venv/bin/python -m pytest -q tests/test_mission.py -k test_benchmark_view`.
 
 ## Rehearse the standalone demonstration
 
