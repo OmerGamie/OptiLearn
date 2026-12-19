@@ -23,10 +23,12 @@
     <p>Both finish at <code>[{{ comparison.candidate.output | join(', ') }}]</code>. Every write goes to the array. The separate factor stays unchanged for every permitted input.</p>
     {% else %}
     <p>Original <code>[{{ comparison.original.output | join(', ') }}]</code> · Proposed <code>[{{ comparison.candidate.output | join(', ') }}]</code></p>
-    <p>Writing 4 to <code>out[0]</code> changes <code>*factor</code>. At index {{ comparison.first_divergence }} the original reads 4 and the proposal uses 2. The address stays fixed. <code>const</code> still allows writes through <code>out</code>.</p>
-    <p>With one reading both give <code>[4]</code>. There’s no later read to expose the change. One counterexample rules out safety.</p>
+    {% set index = comparison.first_divergence %}
+    <p>Writing {{ comparison.original.steps[0].out_write }} to <code>out[0]</code> changes <code>*factor</code>. At index {{ index }} the original reads {{ comparison.original.steps[index].addend }} and the proposal uses {{ comparison.candidate.cached }}. The address stays fixed. <code>const</code> still allows writes through <code>out</code>.</p>
+    <p>With one reading both give <code>[{{ results.single.original.output | join(', ') }}]</code>. There’s no later read to expose the change. One counterexample rules out safety.</p>
     {% endif %}
   </section>
   {% endfor %}
-  <p class="provenance">Python simulation · Starting readings [2, 3, 4] · Initial factor 2</p>
+  <p class="provenance">Starting readings [{{ readings | join(', ') }}] · Initial factor {{ results.A.candidate.cached }}</p>
+  {% include "engine.html" %}
 </div>

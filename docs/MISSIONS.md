@@ -9,7 +9,7 @@ main input. The trace labels the chosen input separately. Results summarise
 the main input even when the last selected example was shorter.
 
 These results describe source-level behaviour in ordinary, single-threaded
-memory. Native checks and timing remain pending.
+memory. Native checks cover these bounded inputs. No timings are available.
 
 ## What changes when the factor shares storage?
 
@@ -64,3 +64,23 @@ Each immutable step gives the zero-based index, array snapshots before and
 after the write, the two operands and the value written. Each index is
 written once, so the first unequal final index is also the first divergent
 iteration. Matching outputs yield `first_divergence = None`.
+
+## Native correctness checks
+
+Run `make native` and then any of these commands. Each invocation takes one case as separate arguments and exits.
+
+```sh
+build/sensor-check A 3 2 2 3 4
+build/sensor-check B 3 2 3 4
+build/sensor-check A 0 2
+build/sensor-check B 0
+```
+
+- A takes `A n factor` followed by exactly `n` readings. B takes `B n` and exactly `n` readings. B has no separate factor argument.
+- Numbers are unpadded unsigned ASCII decimal integers. Length is 0–8 and inputs are 0–99. The driver rejects invalid arguments with exit 2, a diagnostic on stderr and empty stdout.
+- A valid reply uses single spaces and LF-terminated ASCII lines. Each variant begins with its name (`original`, then `candidate`) and cached value, or `-` for no cache. Each of its `n` rows gives the index, source (`*factor` or `cached`), addend, `n` values before and `n` after. The indexed entries are the output read and write. An `output` line gives the final array. The reply ends with `first` and the first different index or `-`. For example, B’s second original row is `1 *factor 4 4 3 4 4 7 4`.
+- [Python](../optilearn/native.py) accepts a reply only if it matches the entire reference transcript byte for byte. The driver and Python each compute the first difference independently.
+
+The driver calls the actual listing for prefix lengths zero through `n`. Each variant has its own eight-cell array and separate cell, both initialised even at length zero. Every replay copies the initial state and then takes a pointer into that copy. The final replay executes the full input. The previous prefix gives the next step’s before state. The driver reconstructs the addend from that state or the initial cache and retains the untouched suffix in each snapshot.
+
+This works for these loops because length controls only the iteration count and empty guard. The observations establish source-level states for the cases run. They do not count machine loads, prove equivalence by testing or support performance claims.

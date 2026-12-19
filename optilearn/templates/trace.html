@@ -2,8 +2,8 @@
 <code>[{% for value in values %}{% if loop.index0 == first %}<b>{{ value }}</b>{% else %}{{ value }}{% endif %}{{ ", " if not loop.last }}{% endfor %}]</code>
 {%- endmacro %}
 <section class="panel trace" aria-labelledby="trace-heading">
-  <h2 id="trace-heading" tabindex="-1">Python reference trace</h2>
-  <p class="provenance">Simulation only · Native checks and timing unavailable</p>
+  <h2 id="trace-heading" tabindex="-1" aria-describedby="engine">Python reference trace</h2>
+  {% include "engine.html" %}
   <fieldset class="switcher">
     <legend>Choose an input</legend>
     {% for label, readings, trace in examples %}

@@ -13,7 +13,8 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import CLexer
 
-from .missions import EXAMPLES, READINGS, SENSOR_A, SENSOR_B
+from .missions import EXAMPLES, READINGS, SENSOR_A, SENSOR_B, Mission
+from .native import NativeError, check
 from .practice import Action, Conflict
 from .reference import MAX_LENGTH, MAX_VALUE, compare
 from .store import PracticeStore
@@ -72,12 +73,25 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
     results = bool(pair.b and pair.b.finished)
     examples = []
     comparisons = {}
+    native_error = None
+
+    def investigate(item: Mission, readings: tuple[int, ...]):
+        nonlocal native_error
+        if native_error is None:
+            try:
+                return check(readings, storage=item.storage, factor=item.factor)
+            except NativeError as exc:
+                # One failed check puts the entire view in reference-only mode.
+                native_error = str(exc)
+        return compare(readings, storage=item.storage, factor=item.factor)
+
     if results:
         for item in (SENSOR_A, SENSOR_B):
-            comparisons[item.letter] = compare(READINGS, storage=item.storage, factor=item.factor)
+            comparisons[item.letter] = investigate(item, READINGS)
+        comparisons["single"] = investigate(SENSOR_B, READINGS[:1])
     elif attempt.final:
         for label, readings in EXAMPLES:
-            trace = compare(readings, storage=mission.storage, factor=mission.factor)
+            trace = investigate(mission, readings)
             examples.append((label, readings, trace))
     response = templates.TemplateResponse(
         request=request,
@@ -87,6 +101,7 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
             "readings": READINGS,
             "pair": pair,
             "results": comparisons,
+            "native_error": native_error,
             "max_length": MAX_LENGTH,
             "max_value": MAX_VALUE,
             "headers": headers,

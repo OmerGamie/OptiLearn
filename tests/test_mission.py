@@ -1,4 +1,4 @@
-"""Real loopback HTTP and Chromium checks. No compiler or external service."""
+"""Real loopback HTTP and Chromium checks with optional local C verification."""
 
 import os
 from pathlib import Path
@@ -13,6 +13,7 @@ from playwright.sync_api import expect, sync_playwright
 import pytest
 import uvicorn
 
+from optilearn import native
 from optilearn.store import PracticeStore
 from optilearn.web import app
 
@@ -467,10 +468,83 @@ def check_width(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def test_last_example_failure_invalidates_the_whole_view(page, monkeypatch):
+    calls = []
+
+    def reply(args):
+        calls.append(args)
+        if args == ["A", "0", "2"]:
+            return b"truncated"
+        reference = native.compare(tuple(map(int, args[3:])), storage=native.Storage.SEPARATE, factor=2)
+        return native._transcript(reference)
+
+    monkeypatch.setattr(native, "_execute", reply)
+    page.goto("/")
+    fill_prediction(page)
+    page.locator("[value=predict]").click()
+    expect(page.locator("#review")).to_be_visible()
+    assert calls == []
+    page.locator("[value=keep]").click()
+    expect(page.locator("#engine")).to_contain_text("Python simulation only. The C output did not match")
+    assert calls == [["A", "3", "2", "2", "3", "4"], ["A", "1", "2", "2"], ["A", "0", "2"]]
+    expect(page.locator(".outputs:visible")).to_contain_text("Both finish at [4, 5, 6]")
+
+
+@pytest.mark.parametrize("mode", ["installed", "missing", "mismatch"])
+def test_engine_status_and_replay(page, tmp_path, monkeypatch, mode):
+    if mode == "missing":
+        monkeypatch.setattr(native, "_RUNNER", tmp_path / "missing")
+    if mode == "mismatch":
+        monkeypatch.setattr(native, "_execute", lambda args: b"invalid-private-output")
+        status = "Python simulation only. The C output did not match"
+    elif native._RUNNER.exists():
+        status = "Native C matched the Python simulation at every step."
+    else:
+        status = "Python simulation only. The C runner is unavailable."
+
+    page.goto("/")
+    for decision in ("Safe", "Unsafe"):
+        expect(page.locator("#engine")).to_have_count(0)
+        fill_prediction(page, decision=decision)
+        page.locator("[value=predict]").click()
+        expect(page.locator("#review")).to_be_visible()
+        expect(page.locator("#engine")).to_have_count(0)
+        page.locator("[value=keep]").click()
+        expect(page.locator("#engine")).to_contain_text(status)
+        expect(page.locator("#trace-heading")).to_have_attribute("aria-describedby", "engine")
+        assert "invalid-private-output" not in page.content()
+        page.get_by_label("No readings", exact=True).check()
+        expect(page.locator(".outputs:visible")).to_contain_text("Both finish at []")
+        page.get_by_label("Three readings", exact=True).check()
+        expect(page.locator(".outputs:visible")).to_contain_text("[4, 5, 6]")
+        page.locator("[value=finish]").click()
+        if decision == "Safe":
+            expect(page.locator("#question")).to_have_text("Debrief")
+            expect(page.locator("#engine")).to_contain_text(status)
+            page.locator("[value=next]").click()
+            expect(page.locator("#choice")).to_be_visible()
+    expect(page.locator(".results #engine")).to_contain_text(status)
+    expect(page.locator(".results")).to_contain_text("[4, 7, 8]")
+    page.locator("#rule").fill("Check later reads.")
+    page.locator("[value=reflect]").click()
+    expect(page.locator("#own-rule")).to_be_visible()
+    expect(page.locator("#engine")).to_contain_text(status)
+    page.locator("[value=reset]").click()
+    expect(page.locator("#choice")).to_be_visible()
+    expect(page.locator("#engine")).to_have_count(0)
+
+
 @pytest.mark.parametrize("width,height", [(1440, 900), (1024, 768), (390, 844), (320, 568), (720, 450)])
 def test_pair_views(page, width, height):
     def capture(view):
         check_width(page)
+        if os.getenv("OPTILEARN_CAPTURE") == "p21" and view in ("divergence", "results"):
+            engine = page.locator("#engine").inner_text()
+            mode = "native" if "Native C matched" in engine else "fallback"
+            print(width, view, engine)
+            if (width, view) in ((1440, "divergence"), (390, "divergence"), (1024, "results")):
+                page.mouse.move(0, 0)
+                page.screenshot(path=ROOT / f"docs/evidence/p21-{mode}-{view}-{width}.png", full_page=True)
         if os.getenv("OPTILEARN_CAPTURE") == "1" and width in (1440, 1024, 390):
             page.mouse.move(0, 0)
             page.screenshot(path=ROOT / f"docs/evidence/p13-{view}-{width}.png", full_page=True)
