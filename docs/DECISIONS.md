@@ -26,3 +26,19 @@
 | Continue existing A attempts and prevent mixed replays | Replace the schema or keep one row per mission | Use the existing schema. B exists only after advancing from a finished A. Lock and update the pair together. The flow has a fixed order. |
 | Let visitors investigate within three minutes | Editable arrays or a small set of prepared examples | Render the main input, a single reading and zero readings after commitment. Native radio groups step through Python snapshots without another request. The demo covers only a subset of valid inputs. |
 | Show the learner’s rule and compare both decisions | Save raw text or retain it for the page lifetime | Persist completion only. Key reasons by attempt and revision for the summary. Reload retains choices but loses reasons, the rule and the selected trace position. |
+
+## 19 December 2026 · P2.1
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Check intermediate states without changing the listing | Instrument copies of the loops or replay prefixes of the compiled listing | Replay lengths 0 through n with independent fresh storage. Extra work is small at eight readings. This depends on the specific loop bounds and reconstructs source-level operands. |
+| Reject invalid native data | Parse arbitrary output or compare a single canonical transcript | Compare every byte against the independent Python result. This catches changes to any field and requires both sides to keep the same format. |
+| Keep progress through a failed check | Block investigation or label the entire view as Python only | Stop native calls for that render, show a fixed explanation and retry on the next render. A developer must rebuild the ignored executable after C changes. |
+
+## 19 December 2026 · P2.2
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Keep the timing tied to inspectable machine code | Time prefix replay, instrument the listing or link a separate driver | Emit assembly at -O2, assemble it directly and call it across a translation unit boundary with LTO disabled. This includes call overhead but keeps trace reconstruction and checks out of the interval. |
+| Choose a reproducible workload | Time tiny teaching arrays or batch a fixed larger input | Reset independent 64 KiB buffers per batch, calibrate both and alternate 20 pairs. This measures repeated updates with warm data. Batch lengths can vary between runs. |
+| Offer immediate, honest feedback | Time on the web server or serve a reviewed sample | Show one pinned capture only at the checked A debrief. Preserve the noisy first run and its exact assembly. Updating it requires reviewing the numbers and annotations together. B and failed checks get no comparison. |

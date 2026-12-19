@@ -1,5 +1,6 @@
-"""Real loopback HTTP and Chromium checks. No compiler or external service."""
+"""Real loopback HTTP and Chromium checks with optional local C verification."""
 
+import json
 import os
 from pathlib import Path
 import re
@@ -13,6 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 import pytest
 import uvicorn
 
+from optilearn import native
 from optilearn.store import PracticeStore
 from optilearn.web import app
 
@@ -88,6 +90,7 @@ def test_initial_payload_is_public_material_only(page, origin):
             assert private not in payload
     assert page.locator("script:not([src])").count() == 0
     assert page.request.get("/docs/MISSIONS.md").status == 404
+    assert page.request.get("/docs/evidence/p22-captured-a.json").status == 404
     assert page.request.get("/openapi.json").status == 404
 
 
@@ -193,6 +196,12 @@ def test_keyboard_guide_memory_and_prediction(page):
     expect(page.locator("#first")).to_contain_text("Unsafe · Faster · Confidence 2/5")
     expect(page.locator("#prediction")).to_contain_text("Safe for every permitted input")
     press("Tab")
+    if native._RUNNER.exists():
+        expect(page.locator("#benchmark summary")).to_be_focused()
+        press("Enter")
+        expect(page.locator("#benchmark pre").first).to_be_visible()
+        press("Enter")
+        press("Tab")
     expect(page.locator("[value=next]")).to_be_focused()
     press("Enter")
     expect(page.locator("#objective")).to_be_focused()
@@ -467,10 +476,87 @@ def check_width(page):
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
+def test_last_example_failure_invalidates_the_whole_view(page, monkeypatch):
+    calls = []
+
+    def reply(args):
+        calls.append(args)
+        if args == ["A", "0", "2"]:
+            return b"truncated"
+        reference = native.compare(tuple(map(int, args[3:])), storage=native.Storage.SEPARATE, factor=2)
+        return native._transcript(reference)
+
+    monkeypatch.setattr(native, "_execute", reply)
+    page.goto("/")
+    fill_prediction(page)
+    page.locator("[value=predict]").click()
+    expect(page.locator("#review")).to_be_visible()
+    assert calls == []
+    page.locator("[value=keep]").click()
+    expect(page.locator("#engine")).to_contain_text("Python simulation only. The C output did not match")
+    assert calls == [["A", "3", "2", "2", "3", "4"], ["A", "1", "2", "2"], ["A", "0", "2"]]
+    expect(page.locator(".outputs:visible")).to_contain_text("Both finish at [4, 5, 6]")
+
+
+@pytest.mark.parametrize("mode", ["installed", "missing", "mismatch"])
+def test_engine_status_and_replay(page, tmp_path, monkeypatch, mode):
+    if mode == "missing":
+        monkeypatch.setattr(native, "_RUNNER", tmp_path / "missing")
+    if mode == "mismatch":
+        monkeypatch.setattr(native, "_execute", lambda args: b"invalid-private-output")
+        status = "Python simulation only. The C output did not match"
+    elif native._RUNNER.exists():
+        status = "Native C matched the Python simulation at every step."
+    else:
+        status = "Python simulation only. The C runner is unavailable."
+
+    page.goto("/")
+    for decision in ("Safe", "Unsafe"):
+        expect(page.locator("#engine")).to_have_count(0)
+        fill_prediction(page, decision=decision)
+        page.locator("[value=predict]").click()
+        expect(page.locator("#review")).to_be_visible()
+        expect(page.locator("#engine")).to_have_count(0)
+        page.locator("[value=keep]").click()
+        expect(page.locator("#engine")).to_contain_text(status)
+        expect(page.locator("#trace-heading")).to_have_attribute("aria-describedby", "engine")
+        assert "invalid-private-output" not in page.content()
+        page.get_by_label("No readings", exact=True).check()
+        expect(page.locator(".outputs:visible")).to_contain_text("Both finish at []")
+        page.get_by_label("Three readings", exact=True).check()
+        expect(page.locator(".outputs:visible")).to_contain_text("[4, 5, 6]")
+        page.locator("[value=finish]").click()
+        if decision == "Safe":
+            expect(page.locator("#question")).to_have_text("Debrief")
+            expect(page.locator("#engine")).to_contain_text(status)
+            if mode != "installed" or not native._RUNNER.exists():
+                expect(page.locator("#benchmark")).to_have_count(0)
+                expect(page.locator("#prediction")).to_contain_text("Timing unavailable")
+                assert "ld1r.4s" not in page.content()
+            page.locator("[value=next]").click()
+            expect(page.locator("#choice")).to_be_visible()
+    expect(page.locator(".results #engine")).to_contain_text(status)
+    expect(page.locator(".results")).to_contain_text("[4, 7, 8]")
+    page.locator("#rule").fill("Check later reads.")
+    page.locator("[value=reflect]").click()
+    expect(page.locator("#own-rule")).to_be_visible()
+    expect(page.locator("#engine")).to_contain_text(status)
+    page.locator("[value=reset]").click()
+    expect(page.locator("#choice")).to_be_visible()
+    expect(page.locator("#engine")).to_have_count(0)
+
+
 @pytest.mark.parametrize("width,height", [(1440, 900), (1024, 768), (390, 844), (320, 568), (720, 450)])
 def test_pair_views(page, width, height):
     def capture(view):
         check_width(page)
+        if os.getenv("OPTILEARN_CAPTURE") == "p21" and view in ("divergence", "results"):
+            engine = page.locator("#engine").inner_text()
+            mode = "native" if "Native C matched" in engine else "fallback"
+            print(width, view, engine)
+            if (width, view) in ((1440, "divergence"), (390, "divergence"), (1024, "results")):
+                page.mouse.move(0, 0)
+                page.screenshot(path=ROOT / f"docs/evidence/p21-{mode}-{view}-{width}.png", full_page=True)
         if os.getenv("OPTILEARN_CAPTURE") == "1" and width in (1440, 1024, 390):
             page.mouse.move(0, 0)
             page.screenshot(path=ROOT / f"docs/evidence/p13-{view}-{width}.png", full_page=True)
@@ -614,3 +700,80 @@ def test_pair_order_no_early_feedback_and_retries(page):
     post(a, "next", 409)
     post(b, "keep", 409)
     post(b, "reflect", 409, rule=marker)
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1024, 768), (390, 844), (720, 450), (320, 568)])
+def test_benchmark_view(page, width, height):
+    def absent():
+        assert "Captured demo" not in page.content() and "ld1r.4s" not in page.content()
+
+    def capture(name):
+        check_width(page)
+        if os.getenv("OPTILEARN_CAPTURE") == "p22" and width in (1440, 1024, 390):
+            page.mouse.move(0, 0)
+            page.screenshot(path=ROOT / f"docs/evidence/p22-{name}-{width}.png", full_page=True)
+
+    page.set_viewport_size({"width": width, "height": height})
+    assert page.goto("/").status == 200
+    expect(page.locator("#choice")).to_be_visible()
+    if width == 1440 and native._RUNNER.exists():
+        capture("prediction")
+    fill_prediction(page)
+    absent()
+    page.locator("[value=predict]").click()
+    expect(page.locator("#review")).to_be_visible()
+    absent()
+    page.locator("[value=keep]").click()
+    expect(page.locator(".trace")).to_be_visible()
+    absent()
+    page.locator("[value=finish]").click()
+    expect(page.locator("#question")).to_have_text("Debrief")
+    if native._RUNNER.exists():
+        sample = page.locator("#benchmark")
+        expect(sample).to_contain_text("Captured demo")
+        expect(sample).to_contain_text("Noisy measurements")
+        stats = json.loads((ROOT / "docs/evidence/p22-captured-a.json").read_text())["summary"]
+        for key in ("original_ns", "candidate_ns"):
+            for metric in ("median", "iqr"):
+                expect(sample).to_contain_text(f'{stats[key][metric] / 1e6:.4f}')
+        expect(sample).to_contain_text(f'{stats["original_over_candidate"]:.3f}')
+        page.reload()
+        expect(sample.locator("pre").first).to_be_hidden()
+        sample.locator("summary").click()
+        expect(sample.locator("pre").last).to_be_visible()
+        assembly = (ROOT / "docs/evidence/p22-sensor-arm64.s").read_text()
+        instructions = [" ".join(line.split(";")[0].split()) for line in assembly.splitlines()]
+        for block in sample.locator("pre").all_text_contents():
+            for line in block.splitlines():
+                assert " ".join(line.split()) in instructions
+        capture("compiler")
+    else:
+        absent()
+        expect(page.locator("#prediction")).to_contain_text("Timing unavailable")
+        capture("fallback")
+    page.locator("[value=next]").click()
+    expect(page.locator("#choice")).to_be_visible()
+    absent()
+    fill_prediction(page, "The first write changes the factor.", "Unsafe")
+    page.locator("[value=predict]").click()
+    page.locator("[value=keep]").click()
+    page.get_by_label("One reading", exact=True).check()
+    expect(page.locator(".outputs:visible")).to_contain_text("Both finish at [4]")
+    expect(page.locator("#engine")).to_contain_text("Timing blocked for B")
+    absent()
+    check_width(page)
+    if width == 390 and native._RUNNER.exists():
+        capture("blocked")
+    page.get_by_label("Three readings", exact=True).check()
+    page.get_by_label("Index 1", exact=True).check()
+    expect(page.locator(".iteration:visible")).to_contain_text("First difference")
+    if width == 1440 and native._RUNNER.exists():
+        capture("divergence")
+    page.locator("[value=finish]").click()
+    expect(page.locator(".results")).to_be_visible()
+    if width == 1024 and native._RUNNER.exists():
+        capture("results")
+    absent()
+    page.locator("[value=reset]").click()
+    expect(page.locator("#choice")).to_be_visible()
+    absent()

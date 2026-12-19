@@ -13,7 +13,9 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import CLexer
 
-from .missions import EXAMPLES, READINGS, SENSOR_A, SENSOR_B
+from .benchmark import captured_demo
+from .missions import EXAMPLES, READINGS, SENSOR_A, SENSOR_B, Mission
+from .native import NativeError, check
 from .practice import Action, Conflict
 from .reference import MAX_LENGTH, MAX_VALUE, compare
 from .store import PracticeStore
@@ -72,13 +74,31 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
     results = bool(pair.b and pair.b.finished)
     examples = []
     comparisons = {}
+    native_error = None
+
+    def investigate(item: Mission, readings: tuple[int, ...]):
+        nonlocal native_error
+        if native_error is None:
+            try:
+                return check(readings, storage=item.storage, factor=item.factor)
+            except NativeError as exc:
+                # One failed check puts the entire view in reference-only mode.
+                native_error = str(exc)
+        return compare(readings, storage=item.storage, factor=item.factor)
+
     if results:
         for item in (SENSOR_A, SENSOR_B):
-            comparisons[item.letter] = compare(READINGS, storage=item.storage, factor=item.factor)
+            comparisons[item.letter] = investigate(item, READINGS)
+        comparisons["single"] = investigate(SENSOR_B, READINGS[:1])
     elif attempt.final:
         for label, readings in EXAMPLES:
-            trace = compare(readings, storage=mission.storage, factor=mission.factor)
+            trace = investigate(mission, readings)
             examples.append((label, readings, trace))
+    sample = None
+    if (mission is SENSOR_A and attempt.finished and native_error is None and examples
+            and all(trace.first_divergence is None for _, _, trace in examples)):
+        sample = captured_demo()
+
     response = templates.TemplateResponse(
         request=request,
         name="lab.html" if command else "mission.html",
@@ -87,6 +107,8 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
             "readings": READINGS,
             "pair": pair,
             "results": comparisons,
+            "native_error": native_error,
+            "sample": sample,
             "max_length": MAX_LENGTH,
             "max_value": MAX_VALUE,
             "headers": headers,
