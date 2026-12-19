@@ -5,10 +5,24 @@ from dataclasses import dataclass
 import re
 from typing import Literal
 
+from pydantic import BaseModel, ConfigDict, Field
+
 from .missions import SENSOR_A, SENSOR_B
 
 BANK_VERSION = "questions-v1"
 RULES_VERSION = "rules-v1"
+MODEL_VERSION = "tfidf-softmax-v1"
+Fallback = Literal["invalid_input", "instructions", "low_confidence", "model_unavailable",
+                   "topic_unavailable", "selector_error"]
+
+
+class ModelInfo(BaseModel):
+    """Only these derived fields may accompany a saved question ID."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    version: Literal["tfidf-softmax-v1"] = MODEL_VERSION
+    confidence: float | None = Field(default=None, ge=0, le=1, allow_inf_nan=False, strict=True)
+    fallback_reason: Fallback | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,6 +48,8 @@ BANK = {
 class Recommendation:
     topic: str
     basis: str
+    confidence: float | None = None
+    fallback_reason: Fallback | None = None
 
 
 # A selector can nominate a topic. Its own text is never displayed or saved.
@@ -81,6 +97,11 @@ def rules(reason: str) -> Recommendation:
 class Selection:
     question: Question
     basis: str
+    model: ModelInfo | None = None
+
+
+def is_local(selector: Selector) -> bool:
+    return getattr(selector, "model_version", None) == MODEL_VERSION
 
 
 def _require_review(mode: str, task_id: str, stage: str) -> None:
@@ -91,17 +112,30 @@ def _require_review(mode: str, task_id: str, stage: str) -> None:
 def select(*, mode: str, task_id: str, stage: str, reason: str, selector: Selector) -> Selection:
     """Deny unaided contexts before any selector, including fallback, can run."""
     _require_review(mode, task_id, stage)
+    local = is_local(selector)
+
+    def fallback(basis: str, code: Fallback, confidence: float | None = None) -> Selection:
+        info = ModelInfo(confidence=confidence, fallback_reason=code) if local else None
+        return Selection(_NEUTRAL, basis, info)
+
     if not isinstance(reason, str) or not reason.strip() or len(reason) > 500:
-        return Selection(_NEUTRAL, "Missing or invalid reason")
+        return fallback("Missing or invalid reason", "invalid_input")
     try:
         result = selector(reason.strip())
+        info = None
+        if local:
+            if result.fallback_reason:
+                return fallback("General reflection", result.fallback_reason, result.confidence)
+            if result.confidence is None or result.topic not in ("pointer", "example", "speed", "evidence"):
+                return fallback("Topic unavailable", "topic_unavailable")
+            info = ModelInfo(confidence=result.confidence)
         question = BANK.get(result.topic)
         if question and question.review == "prototype":
-            return Selection(question, result.basis)
-        return Selection(_NEUTRAL, "Topic unavailable")
+            return Selection(question, result.basis, info)
+        return fallback("Topic unavailable", "topic_unavailable", result.confidence)
     except Exception:
         # An optional selector failure must not lose the prediction or log its text.
-        return Selection(_NEUTRAL, "Selector unavailable")
+        return fallback("Selector unavailable", "selector_error")
 
 
 def resume(*, mode: str, task_id: str, stage: str, question_id: str | None) -> Question:

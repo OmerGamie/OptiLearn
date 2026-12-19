@@ -26,7 +26,14 @@
 </fieldset>
 <label for="reason">{{ "Revised reason" if answer else "Your reason" }} <small>Up to 500 characters</small></label>
 <textarea id="reason" name="reason" rows="2" maxlength="500" required spellcheck="false" aria-describedby="privacy"></textarea>
-<p id="privacy">{% if not answer %}Local rules may use your reason to choose a question. {% endif %}Choices and the question ID save locally. Text clears on reload.</p>
+<p id="privacy">
+  {% if not answer and local_ai %}
+  Experimental local AI trained on synthetic examples may use your reason. Choices and selection details save locally.
+  {% else %}
+  {% if not answer %}Local rules may use your reason to choose a question. {% endif %}Choices and the question ID save locally.
+  {% endif %}
+  Text clears on reload.
+</p>
 {% endmacro %}
 
 {% set number, title = {
@@ -36,7 +43,8 @@
 <section class="panel decision" id="prediction" tabindex="-1" aria-labelledby="question">
   {% if results %}{% set title = "Your rule" %}{% endif %}
   <div class="row">
-    <h2 class="eyebrow" id="question" tabindex="-1" {% if question %}aria-describedby="tutor-prompt"{% endif %}>{{ icon("target") }} {{ title }}</h2>
+    <h2 class="eyebrow" id="question" tabindex="-1"
+        {% if question %}aria-describedby="{% if attempt.model_info %}selector-note {% endif %}tutor-prompt"{% endif %}>{{ icon("target") }} {{ title }}</h2>
     <span id="progress">Step {{ number }} of 4</span>
   </div>
   <p id="loading" role="status">Loading controls… If they don’t appear, check that JavaScript is enabled and <a href="/">reload</a>.</p>
@@ -65,6 +73,17 @@
     {% else %}
     {{ summary("First prediction", attempt.first.answer, "first", attempt.id) }}
     {% if stage == "review" %}
+    {% if attempt.model_info %}
+    <p id="selector-note">
+      {% if attempt.model_info.fallback_reason in ("model_unavailable", "selector_error", "topic_unavailable") %}
+      Experimental local AI trained on synthetic examples is unavailable. Here’s a general question.
+      {% elif attempt.model_info.fallback_reason %}
+      Experimental local AI trained on synthetic examples couldn’t choose a topic reliably. Here’s a general question.
+      {% else %}
+      Experimental local AI chose this question. It was trained on synthetic examples and can misread your reason.
+      {% endif %}
+    </p>
+    {% endif %}
     <h3 id="tutor-prompt">{{ question.text }}</h3>
     <p id="review-help">Take your time. Keep your prediction or revise it once before seeing the results.</p>
     <form id="review" autocomplete="off" aria-labelledby="tutor-prompt" aria-describedby="review-help">

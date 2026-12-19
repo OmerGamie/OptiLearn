@@ -14,7 +14,7 @@ from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import CLexer
 
-from . import tutor
+from . import local_tutor, tutor
 from .benchmark import captured_demo
 from .missions import EXAMPLES, READINGS, SENSOR_A, SENSOR_B, Mission
 from .native import NativeError, check
@@ -38,11 +38,15 @@ async def lifespan(app: FastAPI):
     yield
 
 
+def configured_selector() -> tutor.Selector:
+    name = os.getenv("OPTILEARN_TUTOR", "rules")
+    if name == "local":
+        return local_tutor.load()
+    return tutor.rules if name == "rules" else tutor.general
+
+
 app = FastAPI(openapi_url=None, lifespan=lifespan)
-app.state.store = PracticeStore(
-    ROOT.parent / "data" / "practice.sqlite3",
-    selector=tutor.rules if os.getenv("OPTILEARN_TUTOR", "rules") == "rules" else tutor.general,
-)
+app.state.store = PracticeStore(ROOT.parent / "data" / "practice.sqlite3", selector=configured_selector())
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 templates = Jinja2Templates(directory=ROOT / "templates")
 
@@ -126,6 +130,7 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
             "listings": LISTINGS,
             "attempt": attempt,
             "question": question,
+            "local_ai": tutor.is_local(request.app.state.store.selector),
             "stage": attempt.stage,
             "examples": examples,
         },

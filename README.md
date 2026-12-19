@@ -4,7 +4,7 @@ Can a calibration loop read a number once before the loop and still give the sam
 
 ![Mission A with both C loops, starting memory and an unanswered prediction](docs/evidence/p32-prediction-1440.png)
 
-[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p22-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [Compiler evidence](docs/evidence/p22-compiler-390.png) · [Practice question](docs/evidence/p32-review-390.png) · [Verification](docs/evidence/p32-checks.md)
+[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p22-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [Compiler evidence](docs/evidence/p22-compiler-390.png) · [Practice question](docs/evidence/p32-review-390.png) · [Verification](docs/evidence/p33-checks.md)
 
 ## Run locally
 
@@ -63,9 +63,20 @@ make assessment
 
 ## Practice questions
 
-Confirm a prediction with a reason such as “The pointer stays the same.” The [review step](docs/evidence/p32-review-1440.png) asks one question before the trace. Local rules choose from six fixed questions and use a neutral one when the evidence is unclear. Keep your prediction or revise it once. The question carries no grade.
+Confirm a prediction with a reason such as “The pointer stays the same.” The [review step](docs/evidence/p32-review-1440.png) asks one question before the trace. By default, local rules choose a fixed question and use a neutral one when the evidence is unclear. Keep your prediction or revise it once. The question carries no grade.
 
-See [how the rules work](docs/TUTOR.md) for fixed general reflection, a [synthetic developer view](docs/evidence/p32-diagnostic-1024.png) and limitations. The selector uses no AI model.
+See [how the rules work](docs/TUTOR.md) for fixed general reflection, a [synthetic developer view](docs/evidence/p32-diagnostic-1024.png) and limitations. The rules work without a trained model.
+
+### Try the experimental local AI selector
+
+After setup, train on the supplied synthetic explanations and start a fresh server.
+
+```sh
+.venv/bin/python -m optilearn.train_tutor
+OPTILEARN_TUTOR=local .venv/bin/python -m uvicorn optilearn.web:app --host 127.0.0.1 --port 8003
+```
+
+The [experimental selector](docs/evidence/p33-review-390.png) can misread a reason. It chooses only an existing question and uses general reflection when uncertain or unavailable. The [held-out comparison](docs/TUTOR.md#paired-evaluation) found macro F1 of 0.700 for the classifier and 0.422 for the rules on 32 synthetic texts. The classifier missed the intended topic on 13 texts, including 12 neutral fallbacks. This small test cannot predict learning outcomes. No external service or key is needed.
 
 ## Lecturer materials
 
@@ -83,12 +94,12 @@ The [paced rehearsal](tests/walkthrough.py) uses synthetic input and scheduled p
 
 ## Local practice data
 
-Reload in the same browser session to resume a confirmed step. A session cookie identifies the pair. The local SQLite file in `data/` holds choices, progress and the selected question ID. The first reason can guide local selection. Reasons and the rule go to the local server for validation and remain visible only in the current page. Reloading clears the text. Reset replaces both missions. See [data handling](docs/DATA.md).
+Reload in the same browser session to resume a confirmed step. A session cookie identifies the pair. The local SQLite file in `data/` holds choices, progress and the selected question ID. Experimental mode also records model version, confidence when computed and any fallback reason. The first reason can guide local selection. Reasons and the rule go to the local server for validation and remain visible only in the current page. Reloading clears the text. Reset replaces both missions. See [data handling](docs/DATA.md).
 
 ## Scope and contributions
 
 This independent practice prototype has no accounts or study enrolment. The browser shows a historical measurement for checked A. A fresh run requires the CLI. The [mission notes](docs/MISSIONS.md) explain the Python model, C checks and their limits. There is no claim of institutional affiliation, classroom use or learning gain.
 
-The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
+The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, synthetic corpus, classifier, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
 
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Testing](docs/TESTING.md)

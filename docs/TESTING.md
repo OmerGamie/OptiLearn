@@ -40,6 +40,21 @@ mkdir -p build
 
 To refresh the seven [P3.2 captures](evidence/p32-checks.md), prefix the focused pytest command with `OPTILEARN_CAPTURE=p32` after the native builds. Check an initial prediction without a prompt, one question after commitment, the same wording after reload, and no second question on revision. Restart with `OPTILEARN_TUTOR=general` and use a fresh session to compare the fixed question. Both modes use one self-paced keep or revision. Check the synthetic page directly from disk.
 
+## Local classifier
+
+After setup, train twice and compare the model bytes and held-out report. The model is optional for the default lab. The tests train independent fixtures and also exercise missing and damaged builds.
+
+```sh
+.venv/bin/python -m optilearn.train_tutor
+cp build/tutor-v1.json build/p33-first-model.json
+PYTHONHASHSEED=33 .venv/bin/python -m optilearn.train_tutor > build/p33-repeat.json
+cmp build/tutor-v1.json build/p33-first-model.json
+cmp build/p33-repeat.json docs/evidence/p33-evaluation.json
+.venv/bin/python -m pytest -q tests/test_local_tutor.py tests/test_mission.py -k local_tutor
+```
+
+For the eight [P3.3 captures](evidence/p33-checks.md), prefix the focused pytest command with `OPTILEARN_CAPTURE=p33` after the native builds. Check the [model startup command](TUTOR.md#experimental-local-ai), labelled review, uncertain and unavailable states, and unchanged keep or revision. The captured evaluation includes synthetic IDs only. The [tests](../tests/test_local_tutor.py) reconstruct both confusion matrices, macro F1 and coverage from the actual questions. Revisit the version and digest before changing the corpus, split, training or model.
+
 ## Assessment bank
 
 After setup, run `make assessment` whenever a listing or contract changes. It compiles the [fixed harness](../tests/assessment_runner.c) and runs the [bank and scoring tests](../tests/test_assessment.py) and [reference and native tests](../tests/test_assessment_native.py). To recheck an existing build and inspect individual lecturer examples, run

@@ -1,10 +1,10 @@
 # One question before investigation
 
-After the first prediction is committed, **Reflect** shows one question. The learner can keep that prediction or submit one revision with a reason. Either action closes the opportunity. Opening and cancelling the editor leaves the same question in place. No response deadline, countdown, extra hint, additional text box or follow-up question applies to either selector. The pair's closing rule is a separate practice activity.
+After the first prediction is committed, **Reflect** shows one question. The learner can keep that prediction or submit one revision with a reason. Either action closes the opportunity. Opening and cancelling the editor leaves the same question in place. No response deadline, countdown, extra hint, additional text box or follow-up question applies to any selector. The pair's closing rule is a separate practice activity.
 
-The [question bank](../optilearn/tutor.py) is local and deterministic. It uses hand-written English rules. There is no AI model, external service, diagnostic score or learner classification stored separately.
+The [question bank](../optilearn/tutor.py) is local and deterministic. Hand-written rules remain the default. An optional experimental classifier chooses from the same bank. There is no external service.
 
-## Two ways to choose the question
+## Choose a selector
 
 Start the [lab](../README.md#run-locally) normally for `rules-v1`. To compare with fixed general reflection, run this instead after setup.
 
@@ -12,7 +12,7 @@ Start the [lab](../README.md#run-locally) normally for `rules-v1`. To compare wi
 OPTILEARN_TUTOR=general .venv/bin/python -m uvicorn optilearn.web:app --host 127.0.0.1 --port 8003
 ```
 
-Use a fresh browser session or reset the pair. The setting applies on server startup to new predictions. Unset selects rules. Any explicit value other than `rules` selects general reflection. The learner cannot choose a selector via a request. Both use the same question position, heading, keyboard focus, first-answer summary and self-paced controls. The question is associated with the focused heading and review form. See [desktop](evidence/p32-review-1440.png), [tablet](evidence/p32-review-1024.png) and [phone](evidence/p32-review-390.png).
+Use a fresh browser session or reset the pair. The setting applies on server startup to new predictions. Unset selects rules. Use `local` for the trained classifier. Use `general` for fixed reflection. Unknown explicit values select general reflection. The learner cannot choose a selector via a request. All three use the same question position, heading, keyboard focus, first-answer summary and self-paced controls. The question is associated with the focused heading and review form. See [desktop](evidence/p32-review-1440.png), [tablet](evidence/p32-review-1024.png) and [phone](evidence/p32-review-390.png).
 
 ## Bank and wording review
 
@@ -57,4 +57,63 @@ mkdir -p build
 
 Open `build/tutor.html` locally. It shows the general question, rule or fallback, selected wording, ID and review status. The [generator](../optilearn/tutor_demo.py) accepts no arguments, reads no session or learner data and never uses standard input. The HTML has no scripts, forms or network dependencies. It is outside the web root. Reserve separate cases for evaluation.
 
-See [test commands and results](evidence/p32-checks.md).
+See [rules verification](evidence/p32-checks.md) and [local model verification](evidence/p33-checks.md).
+
+## Experimental local AI
+
+After the [locked setup](../README.md#run-locally), train from the repository root, then start a fresh server.
+
+```sh
+.venv/bin/python -m optilearn.train_tutor
+OPTILEARN_TUTOR=local .venv/bin/python -m uvicorn optilearn.web:app --host 127.0.0.1 --port 8003
+```
+
+The [training command](../optilearn/train_tutor.py) (`train-v1`) emits a JSON evaluation to standard output and writes the model to the ignored `build/tutor-v1.json`. The server loads the file once at startup. Restart after rebuilding. A fresh prediction with “The pointer stays the same” should produce [a question about writes](evidence/p33-review-1440.png). “It depends” should produce [a general question](evidence/p33-uncertain-390.png). Existing reviews keep their saved selection.
+
+### Data and split
+
+The [English corpus](../optilearn/tutor_corpus_v1.tsv) is synthetic and authored for this prototype. Each row binds a seed to two phrasings, one topic and one partition. The fixed split `seed-groups-v1` uses seeds 01–12 for training and 13–16 for testing within each topic. No random reshuffle or learner data is involved. Partition assignment precedes expansion. Duplicate seeds, empty examples, repeated normalised texts and missing classes fail validation.
+
+| Topic and intended question | Training groups / texts | Held-out groups / texts |
+| --- | ---: | ---: |
+| Pointer and value confusion · `cell-v1` | 12 / 24 | 4 / 8 |
+| One passing test as proof · `input-v1` | 12 / 24 | 4 / 8 |
+| Assumed speedup · `runtime-v1` | 12 / 24 | 4 / 8 |
+| Insufficient evidence · `support-v1` | 12 / 24 | 4 / 8 |
+| **Total** | **48 / 96** | **16 / 32** |
+
+### Training and selection
+
+`tfidf-softmax-v1` is multinomial logistic regression on word TF-IDF features. It trains in the standard Python environment, has a small inspectable weight table and can only nominate a bank topic. This fits the small vocabulary and bounded local workload. The words lose order and the model has no representation of program behaviour.
+
+1. Case-fold, extract ASCII words and remove a fixed [stop list](../optilearn/local_tutor.py). Fit the vocabulary and document frequencies exclusively on the training partition. Weight each word by its count times `1 + ln((N + 1)/(df + 1))`, then normalise the vector to unit Euclidean length. Unseen words have no weight.
+2. Start four weight rows at zero with no intercept. Minimise mean softmax cross-entropy plus `0.002 × sum(weights²) / 2` by 240 full-batch gradient steps of size 1. Round IDF and weights to eight decimal places in sorted JSON. The loader accepts only the pinned build digest. It never executes a serialised object. A new model requires a new version and review of its evidence.
+3. At practice review, process just the first reason. Use the highest softmax score as model confidence. Require at least two distinct known terms, a score of at least 0.50 and a lead of at least 0.15 over the runner-up. These fixed thresholds were set before the held-out run. The score is uncalibrated and says nothing about correctness or the learner's self-rated confidence.
+4. Use `reflect-v1` for insufficient support, low confidence, recognised instruction cues, invalid input, missing or changed builds, ineligible topics or failed inference. Empty learner submissions remain blocked in practice. Instruction filtering can miss disguised commands. Even then, the selector has no path to generate prose, set a grade or reveal an answer key. Eligibility checks run before any inference or fallback.
+5. The lab labels the experimental selector and synthetic training [before commitment](evidence/p33-prediction-1440.png) and explains its limitations or fallback at review. The selected ID and [limited metadata](DATA.md) survive reload together. The review heading includes the notice in its accessible description.
+
+### Paired evaluation
+
+Both policies received the same 32 reserved texts through the practice selector interface. The common sensor context is used only for permission. Each predicted label comes from the question actually selected. The four-class macro F1 averages `2TP / (2TP + FP + FN)` across topics. A neutral response adds a false negative to its true class. Coverage is the fraction receiving a targeted question. [Full results](evidence/p33-evaluation.json) include every synthetic example ID, question ID and build identifiers.
+
+| Selector | Correct topic | Wrong topic | Neutral fallback | Targeted coverage | Macro F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Experimental model | 19 | 1 | 12/32 (37.5%) | 20/32 (62.5%) | 0.700 |
+| `rules-v1` | 9 | 0 | 23/32 (71.875%) | 9/32 (28.125%) | 0.422 |
+
+The confusion matrices below use the authored topic for each row and the selected topic for each column.
+
+| Selector | Authored topic | Pointer | Example | Speed | Evidence | Neutral |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Model | Pointer | 7 | 0 | 1 | 0 | 0 |
+| Model | Example | 0 | 4 | 0 | 0 | 4 |
+| Model | Speed | 0 | 0 | 6 | 0 | 2 |
+| Model | Evidence | 0 | 0 | 0 | 2 | 6 |
+| Rules | Pointer | 1 | 0 | 0 | 0 | 7 |
+| Rules | Example | 0 | 4 | 0 | 0 | 4 |
+| Rules | Speed | 0 | 0 | 2 | 0 | 6 |
+| Rules | Evidence | 0 | 0 | 0 | 2 | 6 |
+
+**Observed failure.** For `p15-first`, the synthetic writer describes a pointer as an asterisk pointing at a box with a frozen digit inside. Only “always” and “inside” survived vocabulary filtering. At 0.536 confidence the model selected a runtime question. The paired paraphrase got the intended pointer question. Rules abstained on both. The model also abstained on six of eight insufficient-evidence cases.
+
+These figures describe agreement with one synthetic labelling scheme. Each pair of texts shares a seed, so there are only 16 held-out groups. Similar vocabulary and authorship cross the split. Every example assumes one topic. Clear correct reasoning, several simultaneous ideas, negation and unfamiliar wording can all lead to inappropriate questions. There is no independent annotation, calibration study or classroom evidence. Keep the experimental label and the rules option. For future tuning, reserve new groups before comparing again. No learning gain follows from this evaluation.

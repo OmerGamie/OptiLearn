@@ -55,6 +55,7 @@ class Attempt(Model):
     id: UUID
     first: SavedAnswer | None = None
     question_id: str | None = None
+    model_info: tutor.ModelInfo | None = None
     revision: SavedAnswer | Literal["keep"] | None = None
     finished: bool = False
     reflected: bool = False
@@ -133,5 +134,7 @@ class Pair(Model):
                 mode="practice", task_id=SENSOR_B.id if self.b else SENSOR_A.id,
                 stage=updated.stage, reason=command.reason, selector=selector,
             )
-            updated = updated.model_copy(update={"question_id": selection.question.id})
+            updated = updated.model_copy(update={
+                "question_id": selection.question.id, "model_info": selection.model,
+            })
         return Pair(a=self.a, b=updated) if self.b else Pair(a=updated)

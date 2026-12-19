@@ -1,0 +1,180 @@
+{
+  "training": "train-v1",
+  "command": "python -m optilearn.train_tutor",
+  "corpus": "tutor_corpus_v1.tsv",
+  "corpus_sha256": "932f076bf8a3e215e6e0a9b24edcee1e438a3a3acb9072fe5652d98fb59aa940",
+  "split": "seed-groups-v1",
+  "epochs": 240,
+  "l2": 0.002,
+  "min_confidence": 0.5,
+  "min_margin": 0.15,
+  "train_counts": {
+    "pointer": 24,
+    "example": 24,
+    "speed": 24,
+    "evidence": 24
+  },
+  "test_counts": {
+    "pointer": 8,
+    "example": 8,
+    "speed": 8,
+    "evidence": 8
+  },
+  "model_sha256": "78ed528f6bc2fc11bf414127a6d9768b646b9e7da20aca77251d36c09fd752b0",
+  "bank": "questions-v1",
+  "topics": [
+    "pointer",
+    "example",
+    "speed",
+    "evidence"
+  ],
+  "columns": [
+    "pointer",
+    "example",
+    "speed",
+    "evidence",
+    "neutral"
+  ],
+  "selectors": {
+    "tfidf-softmax-v1": {
+      "matrix": [
+        [
+          7,
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          6,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          6
+        ]
+      ],
+      "macro_f1": 0.7000000000000001,
+      "neutral": 12,
+      "fallback_rate": 0.375,
+      "coverage": 0.625,
+      "question_ids": {
+        "p13-first": "cell-v1",
+        "p13-paraphrase": "cell-v1",
+        "p14-first": "cell-v1",
+        "p14-paraphrase": "cell-v1",
+        "p15-first": "runtime-v1",
+        "p15-paraphrase": "cell-v1",
+        "p16-first": "cell-v1",
+        "p16-paraphrase": "cell-v1",
+        "x13-first": "input-v1",
+        "x13-paraphrase": "input-v1",
+        "x14-first": "reflect-v1",
+        "x14-paraphrase": "reflect-v1",
+        "x15-first": "reflect-v1",
+        "x15-paraphrase": "input-v1",
+        "x16-first": "reflect-v1",
+        "x16-paraphrase": "input-v1",
+        "s13-first": "runtime-v1",
+        "s13-paraphrase": "runtime-v1",
+        "s14-first": "reflect-v1",
+        "s14-paraphrase": "reflect-v1",
+        "s15-first": "runtime-v1",
+        "s15-paraphrase": "runtime-v1",
+        "s16-first": "runtime-v1",
+        "s16-paraphrase": "runtime-v1",
+        "e13-first": "reflect-v1",
+        "e13-paraphrase": "reflect-v1",
+        "e14-first": "reflect-v1",
+        "e14-paraphrase": "support-v1",
+        "e15-first": "support-v1",
+        "e15-paraphrase": "reflect-v1",
+        "e16-first": "reflect-v1",
+        "e16-paraphrase": "reflect-v1"
+      }
+    },
+    "rules-v1": {
+      "matrix": [
+        [
+          1,
+          0,
+          0,
+          0,
+          7
+        ],
+        [
+          0,
+          4,
+          0,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          6
+        ],
+        [
+          0,
+          0,
+          0,
+          2,
+          6
+        ]
+      ],
+      "macro_f1": 0.42222222222222217,
+      "neutral": 23,
+      "fallback_rate": 0.71875,
+      "coverage": 0.28125,
+      "question_ids": {
+        "p13-first": "reflect-v1",
+        "p13-paraphrase": "reflect-v1",
+        "p14-first": "reflect-v1",
+        "p14-paraphrase": "reflect-v1",
+        "p15-first": "reflect-v1",
+        "p15-paraphrase": "reflect-v1",
+        "p16-first": "cell-v1",
+        "p16-paraphrase": "reflect-v1",
+        "x13-first": "input-v1",
+        "x13-paraphrase": "reflect-v1",
+        "x14-first": "reflect-v1",
+        "x14-paraphrase": "reflect-v1",
+        "x15-first": "input-v1",
+        "x15-paraphrase": "input-v1",
+        "x16-first": "input-v1",
+        "x16-paraphrase": "reflect-v1",
+        "s13-first": "runtime-v1",
+        "s13-paraphrase": "runtime-v1",
+        "s14-first": "reflect-v1",
+        "s14-paraphrase": "reflect-v1",
+        "s15-first": "reflect-v1",
+        "s15-paraphrase": "reflect-v1",
+        "s16-first": "reflect-v1",
+        "s16-paraphrase": "reflect-v1",
+        "e13-first": "reflect-v1",
+        "e13-paraphrase": "reflect-v1",
+        "e14-first": "support-v1",
+        "e14-paraphrase": "support-v1",
+        "e15-first": "reflect-v1",
+        "e15-paraphrase": "reflect-v1",
+        "e16-first": "reflect-v1",
+        "e16-paraphrase": "reflect-v1"
+      }
+    }
+  }
+}
