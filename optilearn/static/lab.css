@@ -414,3 +414,6 @@ dt { font-weight: 600; color: var(--action); margin-top: 10px; }
 #erase, #remove { color: #993525; }
 #cancel-delete { margin-right: 16px; }
 #data-panel #data-status { color: var(--action); min-height: 1.5em; }
+
+footer.wrap { padding-bottom: 24px; font-size: .9rem; }
+footer.wrap a { color: var(--action); display: inline-flex; align-items: center; min-height: 44px; }

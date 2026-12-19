@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, RedirectResponse, Response
 from pydantic import Field
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -17,6 +17,7 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import CLexer
 
 from . import local_tutor, tutor
+from .assessment import ITEMS
 from .benchmark import captured_demo
 from .events import csv_export, json_export
 from .missions import EXAMPLES, READINGS, SENSOR_A, SENSOR_B, Mission
@@ -24,9 +25,12 @@ from .native import NativeError, check
 from .practice import Action, Command, Conflict
 from .reference import MAX_LENGTH, MAX_VALUE, compare
 from .store import PracticeStore, Privacy
+from .study import Assessment, Control, Start
+from .study_store import StudyStore
 
 ROOT = Path(__file__).parent
 COOKIE = "optilearn_practice"
+SIMULATION = "optilearn_synthetic"
 HEADERS = {
     "Cache-Control": "no-store",
     "Content-Security-Policy": (
@@ -38,6 +42,8 @@ HEADERS = {
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.store.initialise()
+    app.state.study = StudyStore(app.state.store.path.with_name("synthetic-study.sqlite3"))
+    app.state.study.initialise()
     yield
 
 
@@ -73,9 +79,19 @@ async def invalid_input(request: Request, exc: RequestValidationError):
     return PlainTextResponse("Check the form fields.", status_code=422, headers=HEADERS)
 
 
-def _view(request: Request, command: Action | None = None) -> HTMLResponse:
+def _active(request):
+    token = request.cookies.get(SIMULATION)
+    run = token and request.app.state.study.get(token)
+    return run and run.active
+
+
+def _view(request: Request, command: Action | None = None) -> Response:
     if request.query_params:
         return PlainTextResponse("Unexpected practice parameters.", status_code=422, headers=HEADERS)
+    if _active(request):
+        if command:
+            raise Conflict
+        return RedirectResponse("/simulation", headers=HEADERS)
     cookie = request.cookies.get(COOKIE)
     store = request.app.state.store
     session = cookie or uuid4().hex
@@ -87,6 +103,13 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
         session = uuid4().hex
         pair, privacy = store.step(session)
 
+    response = _lab(request, pair, store.selector, command, session=session, privacy=privacy)
+    if session != cookie:
+        response.set_cookie(COOKIE, session, httponly=True, samesite="strict")
+    return response
+
+
+def _lab(request, pair, selector, command, *, session=None, privacy=None, simulation=None):
     mission = SENSOR_B if pair.b else SENSOR_A
     attempt = pair.current
     question = None
@@ -121,7 +144,10 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
             and all(trace.first_divergence is None for _, _, trace in examples)):
         sample = captured_demo()
     if attempt.final:
-        store.evidence(session, attempt, native=native_error is None, capture=sample is not None)
+        if simulation:
+            request.app.state.study.evidence(simulation, native=native_error is None, capture=sample is not None)
+        else:
+            request.app.state.store.evidence(session, attempt, native=native_error is None, capture=sample is not None)
 
     response = templates.TemplateResponse(
         request=request,
@@ -139,21 +165,20 @@ def _view(request: Request, command: Action | None = None) -> HTMLResponse:
             "listings": LISTINGS,
             "attempt": attempt,
             "question": question,
-            "local_ai": tutor.is_local(store.selector),
-            "rules": store.selector is tutor.rules,
-            "privacy": privacy,
+            "local_ai": tutor.is_local(selector),
+            "rules": selector is tutor.rules,
+            "privacy": privacy or Privacy(0, False),
+            "simulation": simulation,
             "stage": attempt.stage,
             "examples": examples,
         },
         headers=HEADERS,
     )
-    if session != cookie:
-        response.set_cookie(COOKIE, session, httponly=True, samesite="strict")
     return response
 
 
 @app.get("/", response_class=HTMLResponse)
-def mission(request: Request) -> HTMLResponse:
+def mission(request: Request) -> Response:
     return _view(request)
 
 
@@ -179,7 +204,7 @@ async def stale_data(request: Request, exc: Conflict):
 
 def _session(request: Request) -> str:
     cookie = request.cookies.get(COOKIE)
-    if request.query_params or not cookie:
+    if request.query_params or not cookie or _active(request):
         raise Conflict
     return cookie
 
@@ -209,4 +234,64 @@ def delete(request: Request, command: Command):
     request.app.state.store.delete(_session(request), command.attempt)
     response = Response(status_code=204, headers=HEADERS)
     response.delete_cookie(COOKIE, httponly=True, samesite="strict")
+    return response
+
+
+def _synthetic_session(request):
+    token = request.cookies.get(SIMULATION, "")
+    if request.query_params or len(token) != 32 or not all(c in "0123456789abcdef" for c in token):
+        raise Conflict
+    return token
+
+
+def _practice_run(request, run, command=None):
+    selector = request.app.state.study.model if run.allocation.condition == "targeted" else tutor.general
+    return _lab(request, run.pair, selector, command, simulation=run)
+
+
+@app.get("/simulation")
+def simulation(request: Request) -> HTMLResponse:
+    if request.query_params:
+        raise Conflict
+    token = _synthetic_session(request) if request.cookies.get(SIMULATION) else uuid4().hex
+    run = request.app.state.study.get(token)
+    if run and run.phase == "practice":
+        return _practice_run(request, run)
+    # Explicit allow-list. The template never receives the schedule, key or prior responses.
+    item = ITEMS[run.item] if run and run.item else None
+    response = templates.TemplateResponse(
+        request=request, name="simulation.html", headers=HEADERS,
+        context=dict(phase=run.phase if run else "welcome", item=item,
+                     position=run.index + 1 if run else None, day=run.day if run else None,
+                     step=run.step if run else None, review=run.review if run else False),
+    )
+    if not request.cookies.get(SIMULATION):
+        response.set_cookie(SIMULATION, token, httponly=True, samesite="strict")
+    return response
+
+
+@app.post("/simulation/start")
+def start(request: Request, command: Start):
+    request.app.state.study.start(_synthetic_session(request), command)
+    return Response(status_code=204, headers=HEADERS)
+
+
+@app.post("/simulation/answer")
+def answer(request: Request, command: Assessment):
+    request.app.state.study.respond(_synthetic_session(request), command)
+    return Response(status_code=204, headers=HEADERS)
+
+
+@app.post("/simulation/practice")
+def simulated_practice(request: Request, command: Action):
+    run = request.app.state.study.practice(_synthetic_session(request), command)
+    return _practice_run(request, run, command)
+
+
+@app.post("/simulation/control")
+def control(request: Request, command: Control):
+    run = request.app.state.study.control(_synthetic_session(request), command)
+    response = Response(status_code=204, headers=HEADERS)
+    if run is None:
+        response.delete_cookie(SIMULATION, httponly=True, samesite="strict")
     return response

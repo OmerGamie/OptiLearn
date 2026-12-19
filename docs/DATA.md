@@ -1,6 +1,6 @@
 # Practice records and personal exports
 
-OptiLearn runs on loopback. Use synthetic explanations and leave out personal details. There is no study collection, enrolment or automatic marking of reasoning. The server never sends explanations to an external model.
+OptiLearn runs on loopback. Use synthetic explanations and leave out personal details. Only the [synthetic rehearsal](#synthetic-dry-run) accepts assessment submissions. There is no real enrolment or automatic marking of reasoning. The server never sends explanations to an external model.
 
 ## What the controls do
 
@@ -77,4 +77,21 @@ Expected output is `9 Unsafe Safe keep True`. Replay checks order, identity, mis
 
 The browser posts text in request bodies. Normal Uvicorn access logs can include connection details, method, URL and response status. Keep prose out of URLs. The application logs no bodies, model inputs, vectors or selector exceptions. Operational output stays separate from practice and fixtures. The C runner gets only bounded example data. Developer timing reports carry build and machine details with no learner identifiers.
 
-There is no real research store, participant workflow or lecturer export. Personal downloads are unsuitable for blinded review. Without separately authorised reasoning, dependency and justification cannot be human-rated. Preserve missing and pending marks as specified in the [rubric](RUBRIC.md). Before any human research, seek institutional ethics and data-protection review covering purpose, voluntary consent, withdrawal, restricted access, blinded marking, retention deadlines, backup handling and deletion verification. No approval or educational effect is claimed.
+There is no human research collection or lecturer report. Personal downloads are unsuitable for blinded review. Without separately authorised reasoning, dependency and justification cannot be human-rated. Preserve missing and pending marks as specified in the [rubric](RUBRIC.md). Before any human research, seek institutional ethics and data-protection review covering purpose, voluntary consent, withdrawal, restricted access, blinded marking, retention deadlines, backup handling and deletion verification. No approval or educational effect is claimed.
+
+## Synthetic dry run
+
+The separate [protocol](RESEARCH.md) accepts only rehearsals. Use invented text. The unchecked permission at start applies only to saving synthetic assessment explanations for offline blinded marking. No personal export permission is used. Practice reasons and the closing rule always stay transient in this workflow. Optional assessment text is trimmed, limited to 500 characters and stored only when permission is enabled. Blank reasoning is missing. Supplied text without retention leaves a presence flag and unavailable human marks.
+
+The HTTP-only SameSite Strict session cookie `optilearn_synthetic` is independent of the practice cookie. Its value is excluded from packets. The local file `data/synthetic-study.sqlite3` has its own schema version 1. Free-practice schema 2 and event format 1 remain unchanged. No synthetic study records enter practice exports or the deterministic example files.
+
+| Table | Records |
+| --- | --- |
+| `runs` | Non-recycled integer slot, browser token, participant UUID and current typed state. The state includes protocol version, immutable allocation and ordered task versions, current phase, step UUID, within-pair position, simulated day, permission and the practice pair while active. |
+| `steps` | Participant UUID, increasing sequence, random event UUID, ordered UTC recording time, action, attempt or step UUID and versioned synthetic details. These include condition, phase, form, simulated day and applicable task, decision context, selector and execution references. Clock events record the next simulated day separately. |
+| `responses` | Assessment event UUID as random response code, version, decision or null, automatic decision point or null, reason presence and separately permitted explanation. No assessment grades reach the browser. |
+| `ratings` | Response code and immutable original marks per reviewer, with a separate optional resolution row. Each supplied dependency and justification value must be an integer 0 or 1. Absence of a row gives no rating. |
+
+The database persists until explicitly cleared. Under **Dry run data**, revoking permission removes all saved assessment prose and ratings for the run and prevents future retention. Original choices, presence flags, assignment and progress remain. Withdrawal deletes the run and cascades to steps, responses and ratings. A fresh start gets a fresh slot. A deletion does not remove files already exported. Store review packets under ignored local paths and delete them after use. The program never sends them to other people.
+
+Losing the cookie can make a run unreachable through the UI. For a fully fresh rehearsal, stop the server and move the synthetic file and any sidecars to a private archive outside the project, or remove them if all synthetic runs may be discarded. Keep the free-practice database separate. There are no user accounts, reviewer authentication, expiry jobs or real visit schedules. Operational access logs contain request paths and statuses. The supported forms send text only in the body.

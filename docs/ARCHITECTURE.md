@@ -50,6 +50,21 @@ The [web route](../optilearn/web.py) selects the reviewed capture only for a com
 
 ## Assessment material
 
-The [bank](../optilearn/assessment.py) exposes immutable, explicitly named learner fields and unordered form membership. Only checked-in [item listings](../optilearn/items/) supply the C text. The [key and scorer](../optilearn/rubric.py) are separate. Neither module is imported by the practice server. No item, score, explanation or assessment state enters the practice database. There is no assessment endpoint. Anyone who has the repository can see lecturer material.
+The [bank](../optilearn/assessment.py) exposes immutable, explicitly named learner fields and unordered form membership. Only checked-in [item listings](../optilearn/items/) supply the C text. The [key and scorer](../optilearn/rubric.py) are separate. Only the synthetic assessment workflow uses these modules in the server. No assessment item, score, explanation or assessment state enters the free-practice database. Anyone who has the repository can see lecturer material.
 
 The test-only [C harness](../tests/assessment_runner.c) includes those exact listings and makes a fresh copy of storage for each call. The [Python checks](../tests/test_assessment_native.py) determine which cells follow the source write mathematically and compare both final arrays via the same bounded process helper as practice. No assessment trace or timing is generated. See [reproduction](TESTING.md#assessment-bank) and [scoring boundaries](RUBRIC.md).
+
+## Synthetic simulation
+
+A separate cookie and [SQLite store](../optilearn/study_store.py) identify a local rehearsal. Loading `GET /simulation` sets a cookie without allocating a slot. The first explicit synthetic start persists the [schedule and phase](../optilearn/study.py). The four POST routes accept only their defined JSON body. All return generic validation errors without echoing prose.
+
+| POST under `/simulation/` | Server boundary |
+| --- | --- |
+| `start` | Require synthetic confirmation and a boolean text permission. Ignore repeated starts for a saved run. |
+| `answer` | Require the current opaque step, decision or explicit null and explanation field. Derive the item from the saved schedule. Advance once. No feedback in the response. |
+| `practice` | Only inside the assigned sensor phase. Use the shared pair transition, lab view, selector interface and checked examples. Reject personal export permission, reset and client-chosen missions or selectors. |
+| `control` | Require the current step. Check the completed pair before immediate assessment. Restrict the clock to waiting and require day 21 before follow-up or explicit absence. Revocation and deletion apply only to this run. |
+
+The assessment template receives one public item and minimal current progress. The practice template, guide, tutor, traces, timing data and model are absent from assessment pages. The browser submits each answer once and reloads the server-owned step. An older step receives 409 and a reload path. Active runs redirect the home page and deny free-practice submissions and downloads in that cookie context. An already open page, another browser or local source access remains outside the protocol boundary.
+
+The [review CLI](../optilearn/review.py) has no web route. See [storage](DATA.md#synthetic-dry-run) and [protocol](RESEARCH.md).

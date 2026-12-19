@@ -107,3 +107,16 @@ OPTILEARN_CAPTURE=p41 .venv/bin/python -m pytest -q tests/test_events.py tests/t
 [Replay the synthetic JSON](DATA.md#reproduce-a-synthetic-pair). Run the generator twice to compare the JSON and CSV bytes. The [event tests](../tests/test_events.py) cover migration, competing requests, rollback, stale permission, erasure, session separation, schema failures, evidence references and hostile spreadsheet cell prefixes. The browser checks exercise real downloads, keyboard control, cancellation, confirmation and reload in temporary sessions. The capture variable refreshes the tablet and phone privacy views.
 
 In the [live lab](../README.md#run-locally), open **Privacy and exports**. Start with saving off. Commit a synthetic reason, turn saving on and revise. Only the revision should have text in the JSON. Withdraw permission and download again. Both reasons should be null and both choices should remain. Delete the session and verify the empty prediction. See the [P4.1 record](evidence/p41-checks.md) for the measured results and limitations.
+
+## Synthetic protocol
+
+Run the [study state and reviewer tests](../tests/test_study.py) and [Chromium rehearsal](../tests/test_simulation.py) with the locked setup. Browser checks use temporary SQLite files and an independently trained synthetic model.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_study.py tests/test_simulation.py
+OPTILEARN_CAPTURE=p42 .venv/bin/python -m pytest -q tests/test_simulation.py
+```
+
+For a live run follow [the protocol](RESEARCH.md). Confirm a saved browser resumes the same step after restarting the server. On day 20 check that the follow-up has no entry action. On day 21, try the missed branch in a separate run. Check that only explicitly permitted explanations from closed runs enter the two packets. Unavailable marks stay unset. In **Dry run data**, revoke text retention and repeat the export. Delete the rehearsal to return to a fresh start.
+
+The [evidence record](evidence/p42-checks.md) includes run commands, observed order, keyboard zoom, blocked requests and review checks. The capture command refreshes six synthetic views in a fresh temporary database. No external evaluation service is required.

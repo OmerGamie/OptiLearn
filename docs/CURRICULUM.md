@@ -32,7 +32,7 @@ Every item gives a setting, inputs, pointer relationship and the compiled C11 so
 - **Retention** returns to sensor calibration with a new trim expression and a fixed increment. The two probes check familiar reasoning at follow-up. They are distinct from both practice and transfer.
 - **Transfer X and Y** use unseen settings and four new listings. Both forms contain one forward and one descending traversal, one early and one late source write, the same arithmetic and the same response demand. X uses a final array cell with zero-based `while` loops. Y uses the first cell and one-based `for` counters. The direction associated with safety changes between forms. Rejecting all overlaps fails on both forms.
 
-Membership is unordered. For future use, counterbalance X then Y against Y then X at immediate and planned 21-day follow-up, and both within-form orders across conditions. Do not present catalogue order, disclose the balance or give hints, execution feedback or solutions during unaided assessment. Keep transfer unseen until its assigned occasion. Allocation and delivery are outside this slice. Structural matching alone cannot establish equal difficulty.
+Membership is unordered. The [synthetic rehearsal](RESEARCH.md) counterbalances X then Y against Y then X at immediate and simulated 21-day follow-up, with both within-form orders across conditions. Do not present catalogue order, disclose the balance or give hints, execution feedback or solutions during unaided assessment. Keep transfer unseen until its assigned occasion. Structural matching alone cannot establish equal difficulty.
 
 ## Lecturer key and worked checks
 

@@ -1,0 +1,14 @@
+<div id="sim-controls" data-step="{{ step }}">
+  <details>
+    <summary>Dry run data {{ icon("down") }}</summary>
+    <p>Only use invented examples. Deleting removes this run and its ratings. Copies already exported must be deleted separately.</p>
+    {% if review %}
+    <p>Saving assessment explanations for blinded review is on.</p>
+    <button type="button" data-control="revoke">Stop saving and erase explanations and ratings</button>
+    {% else %}
+    <p>Explanation storage is off.</p>
+    {% endif %}
+    <button type="button" class="danger" data-control="withdraw">Delete this synthetic run</button>
+  </details>
+</div>
+<p class="sim-error" role="alert" hidden>Couldn’t confirm this step. <a href="/simulation">Reload the saved step</a></p>

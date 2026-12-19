@@ -1,5 +1,8 @@
 {% from "icons.html" import icon %}
 <main class="wrap" data-mission="{{ mission.id }}">
+  {% if simulation %}
+  <div class="sim-banner">Synthetic dry run · Practice · Self-paced</div>
+  {% endif %}
   <div class="brief">
     <div>
       <p class="eyebrow">{{ "Practice complete" if attempt.reflected else "Pair review" if results else "Mission " ~ mission.letter ~ " · " ~ ("2" if mission.shared else "1") ~ " of 2" }} <span>Loop-invariant code motion</span></p>
@@ -74,4 +77,9 @@
   {% endif %}
   {% include "decision.html" %}
 </div>
+{% if simulation %}
+  {% set step = simulation.step %}
+  {% set review = simulation.review %}
+  {% include "simulation_controls.html" %}
+{% endif %}
 </main>

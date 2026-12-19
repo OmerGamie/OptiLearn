@@ -122,13 +122,19 @@
     {% endif %}
     {% endif %}
     {% endif %}
+    {% if simulation %}
+    {% if attempt.reflected %}
+    <button class="primary" type="button" data-control="immediate">Begin immediate assessment {{ icon("arrow") }}</button>
+    {% endif %}
+    {% else %}
     {% if attempt.first or mission.shared %}
     <form class="reset">
       <button type="submit" value="reset" class="{{ 'primary' if attempt.reflected else 'secondary' }}">{{ icon("reset") }} Reset and replay</button>
     </form>
     {% endif %}
     <button type="button" id="data-open" aria-haspopup="dialog">{{ icon("lock") }} Privacy and exports</button>
+    {% endif %}
   </div>
   <p id="status" role="status"></p>
-  <p id="error" role="alert" hidden><span></span> <a href="/">Reload saved step</a></p>
+  <p id="error" role="alert" hidden><span></span> <a href="{{ '/simulation' if simulation else '/' }}">Reload saved step</a></p>
 </section>

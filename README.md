@@ -78,9 +78,17 @@ OPTILEARN_TUTOR=local .venv/bin/python -m uvicorn optilearn.web:app --host 127.0
 
 The [experimental selector](docs/evidence/p33-review-390.png) can misread a reason. It chooses only an existing question and uses general reflection when uncertain or unavailable. The [held-out comparison](docs/TUTOR.md#paired-evaluation) found macro F1 of 0.700 for the classifier and 0.422 for the rules on 32 synthetic texts. The classifier missed the intended topic on 13 texts, including 12 neutral fallbacks. This small test cannot predict learning outcomes. No external service or key is needed.
 
+## Synthetic study dry run
+
+[Start a local rehearsal](http://127.0.0.1:8003/simulation) after setup and training. Use invented responses only. Free practice stays the default. The dry run uses the experimental model or fixed reflection according to its saved assignment. If the model is missing, targeted practice falls back to neutral questions.
+
+Use separate browser profiles for separate simulated learners. Work through the [baseline](docs/evidence/p42-baseline-1440.png), sensor practice and immediate tasks. Check [day 20](docs/evidence/p42-clock-1024.png), then advance the simulated clock to day 21 for [follow-up](docs/evidence/p42-delayed-390.png). No real delay, recruitment or learning gain is implied. An active run resumes in that browser. Use **Dry run data** to erase it.
+
+See the [draft protocol and blinded review commands](docs/RESEARCH.md), [data boundaries](docs/DATA.md#synthetic-dry-run) and [verification](docs/evidence/p42-checks.md).
+
 ## Lecturer materials
 
-The [curriculum map and key](docs/CURRICULUM.md) cover a baseline, familiar retention probes and two unfamiliar transfer forms. Each pair includes a valid and an invalid proposal. The [0–3 rubric](docs/RUBRIC.md) awards only the decision point automatically. Reasoning requires human review. These files contain answers and stay outside the practice interface. There is no assessment delivery or collection. See the [independent Python and C checks](docs/evidence/p31-checks.md).
+The [curriculum map and key](docs/CURRICULUM.md) cover a baseline, familiar retention probes and two unfamiliar transfer forms. Each pair includes a valid and an invalid proposal. The [0–3 rubric](docs/RUBRIC.md) awards only the decision point automatically. Reasoning requires human review. These files contain answers and stay outside the practice interface. Only the synthetic dry run delivers assessment items. See the [independent Python and C checks](docs/evidence/p31-checks.md).
 
 ## Three-minute standalone demo
 
@@ -104,6 +112,6 @@ For a separate deterministic example, run `.venv/bin/python -m optilearn.fixture
 
 This independent practice prototype has no accounts or study enrolment. The browser shows a historical measurement for checked A. A fresh run requires the CLI. The [mission notes](docs/MISSIONS.md) explain the Python model, C checks and their limits. There is no claim of institutional affiliation, classroom use or learning gain.
 
-The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, synthetic corpus, classifier, event exports, fixtures, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
+The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, synthetic corpus, classifier, event exports, fixtures, synthetic protocol, review workflow, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
 
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Testing](docs/TESTING.md)

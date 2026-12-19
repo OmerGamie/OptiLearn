@@ -8,15 +8,18 @@ let pending = false;
 // Explanations belong to this document only. Never put them in browser storage.
 const reasons = new Map();
 const panel = document.querySelector("#data-panel");
-const permission = panel.querySelector("#permission");
-const notice = panel.querySelector("#data-status");
-const remove = panel.querySelector("#remove");
-const confirmation = panel.querySelector("#confirm-delete");
+const practiceUrl = panel ? "/practice" : "/simulation/practice";
+const permission = panel?.querySelector("#permission");
+const notice = panel?.querySelector("#data-status");
+const remove = panel?.querySelector("#remove");
+const confirmation = panel?.querySelector("#confirm-delete");
 
 function showPermission() {
   const saving = lab.dataset.retain === "yes";
-  panel.querySelector("#saving-state").textContent = saving ? "On" : "Off";
-  permission.textContent = saving ? "Stop saving and erase saved reasons" : "Save future reasons for this pair";
+  if (panel) {
+    panel.querySelector("#saving-state").textContent = saving ? "On" : "Off";
+    permission.textContent = saving ? "Stop saving and erase saved reasons" : "Save future reasons for this pair";
+  }
   const hint = lab.querySelector("#reason-saving");
   if (hint) hint.textContent = saving ? "Your export will include this reason." : "Reason clears on reload.";
 }
@@ -57,23 +60,25 @@ async function manage(path, fields) {
   }
 }
 
-permission.addEventListener("click", () => manage("privacy", {
-  purpose: "personal-export-v1", revision: Number(lab.dataset.revision), retain: lab.dataset.retain !== "yes",
-}));
-for (const button of panel.querySelectorAll("[data-format]")) {
-  button.addEventListener("click", () => manage("export", {format: button.dataset.format}));
+if (panel) {
+  permission.addEventListener("click", () => manage("privacy", {
+    purpose: "personal-export-v1", revision: Number(lab.dataset.revision), retain: lab.dataset.retain !== "yes",
+  }));
+  for (const button of panel.querySelectorAll("[data-format]")) {
+    button.addEventListener("click", () => manage("export", {format: button.dataset.format}));
+  }
+  remove.addEventListener("click", () => {
+    remove.hidden = true;
+    confirmation.hidden = false;
+    panel.querySelector("#cancel-delete").focus();
+  });
+  panel.querySelector("#cancel-delete").addEventListener("click", () => {
+    confirmation.hidden = true;
+    remove.hidden = false;
+    remove.focus();
+  });
+  panel.querySelector("#erase").addEventListener("click", () => manage("delete", {}));
 }
-remove.addEventListener("click", () => {
-  remove.hidden = true;
-  confirmation.hidden = false;
-  panel.querySelector("#cancel-delete").focus();
-});
-panel.querySelector("#cancel-delete").addEventListener("click", () => {
-  confirmation.hidden = true;
-  remove.hidden = false;
-  remove.focus();
-});
-panel.querySelector("#erase").addEventListener("click", () => manage("delete", {}));
 
 function updateTrace() {
   const chosen = lab.querySelector("[name=example]:checked").value;
@@ -88,7 +93,7 @@ function updateTrace() {
 
 function activate() {
   showPermission();
-  lab.querySelector("#data-open").addEventListener("click", () => {
+  lab.querySelector("#data-open")?.addEventListener("click", () => {
     notice.textContent = "";
     remove.hidden = false;
     confirmation.hidden = true;
@@ -168,7 +173,7 @@ async function submit(event) {
   controls.inert = true;
   status.textContent = "Saving your step…";
   try {
-    const response = await fetch("/practice", {
+    const response = await fetch(practiceUrl, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(command),

@@ -77,3 +77,13 @@
 | Preserve trace provenance without holding the write lock during C checks | Compute inside the transaction or attach the first checked view afterwards | Update the matching event once after checks. A failed or interrupted render may lack a reference. Deletion and replay cannot be undone by a late write. |
 | Keep exports useful with spreadsheet-like text | Omit free text from CSV or encode each authorised cell | Prefix a JSON string with literal letters. Standard CSV parsing then yields a text cell, even for leading operators or control characters. JSON is the canonical replay format. |
 | Keep synthetic records separate | Put examples into the practice database or generate offline | Fixed IDs and times in labelled, reproducible files under the ignored build directory. There is no web import, allocation or study activity. |
+
+## 20 December 2026 · P4.2
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Rehearse two conditions without changing free practice | Extend personal exports or isolate the dry run | Use a separate cookie, file and versioned records. Reuse the pair transition and lab, including the checked trace. A browser with an active rehearsal must finish or withdraw before resuming ordinary practice. |
+| Prevent reassignment and balance unfamiliar cases | Draw on each visit or save one reproducible schedule | Allocate under a write lock in blocks of eight. Persist both the assignment and exact order. Full blocks balance the three factors. Small or incomplete cohorts can be imbalanced and the schedule is predictable. |
+| Check delayed eligibility in minutes | Wait for wall time or simulate days | Only the waiting state can advance its labelled clock. Day 20 exercises denial. Day 21 permits follow-up or explicit absence. This tests access logic only. |
+| Avoid contamination of unaided responses | Hide lab elements or deliver only one public item | A dedicated template receives the current public item. The server checks the phase and single-use step before writes. This cannot prevent looking at local files or a separate browser. |
+| Preserve independent judgements | Expose scores in a shared view or separate offline packets | Export only permitted synthetic prose with random codes after closure. Two immutable originals precede any consensus. Prose can still disclose context. File access and independent work require operator discipline. |
