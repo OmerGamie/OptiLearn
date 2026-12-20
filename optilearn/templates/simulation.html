@@ -1,0 +1,97 @@
+{% from "icons.html" import icon -%}
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Synthetic dry run · OptiLearn</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/lab.css">
+  <link rel="stylesheet" href="/static/simulation.css">
+  <script type="module" src="/static/simulation.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand"><img src="/static/mark.svg" alt="" width="32" height="32">OptiLearn</div>
+      <span class="sim-label">{{ icon("practice") }} Synthetic dry run</span>
+    </div>
+  </header>
+  <main class="wrap sim" data-phase="{{ phase }}">
+    {% if item %}
+    <div class="sim-heading">
+      <p class="eyebrow">{{ {"baseline":"Baseline", "immediate":"Immediate assessment",
+           "delayed":"Delayed transfer", "retention":"Familiar cases"}[phase] }} · Unaided</p>
+      <h1>{{ item.title }}</h1>
+      <p>Task {{ position }} of 2 · Self-paced{% if day %} · Simulated day {{ day }}{% endif %}</p>
+    </div>
+    <div class="exam">
+      <section class="panel item">
+        <h2>{{ icon("code") }} Compare the C11 functions</h2>
+        <pre tabindex="0" role="region" aria-label="C listing"><code>{{ item.listing }}</code></pre>
+        <h2>Permitted inputs</h2>
+        <p>{{ item.inputs }}</p>
+        <p class="storage">{{ item.storage }}</p>
+      </section>
+      <form id="assessment" class="panel" autocomplete="off">
+        <h2>{{ icon("target") }} Your judgement</h2>
+        <p>{{ item.question }}</p>
+        <fieldset class="options">
+          <legend>Decision</legend>
+          {% for choice in item.choices %}
+          <label><input type="radio" name="decision" value="{{ choice }}" required>{{ choice }}</label>
+          {% endfor %}
+          <label class="missing"><input type="radio" name="decision" value="" required>Leave decision unanswered</label>
+        </fieldset>
+        <label for="explanation">Explanation <small>Optional · 500 characters</small></label>
+        <textarea id="explanation" name="reason" rows="4" maxlength="500" spellcheck="false" aria-describedby="notice"></textarea>
+        <p class="small" id="notice">Use invented text only. {% if review %}Saved for blinded review. Omit names, choice and session details.{% else %}Text clears on submission. Human review will be unavailable.{% endif %}</p>
+        <button class="primary">Submit once {{ icon("arrow") }}</button>
+        <p class="small">Final submission. No feedback during assessment.</p>
+      </form>
+    </div>
+    {% else %}
+    <section class="panel sim-card">
+      {% if phase == "welcome" %}
+      <p class="eyebrow">Protocol rehearsal</p>
+      <h1>Simulate one learner</h1>
+      <p>Use invented responses only. This local dry run has no real participants. Each browser session keeps its assigned practice questions and task order.</p>
+      <ol>
+        <li>Two unaided baseline tasks</li>
+        <li>Sensor practice with experimental local AI or fixed reflection</li>
+        <li>Two immediate tasks</li>
+        <li>Four follow-up tasks after 21 simulated days</li>
+      </ol>
+      <p>Choices, progress and question details save separately from free practice. Practice text is temporary. You can erase this run at any time.</p>
+      <form id="start" autocomplete="off">
+        <label><input type="checkbox" name="review">Save invented assessment explanations locally for two blinded reviewers. Optional.</label>
+        <button class="primary">Start synthetic run {{ icon("arrow") }}</button>
+      </form>
+      <a href="/">Return to free practice</a>
+      {% elif phase == "waiting" %}
+      <p class="eyebrow">Simulated clock</p>
+      <h1>Day {{ day }} of 21</h1>
+      <progress max="21" value="{{ day }}" aria-label="Simulated days since immediate assessment"></progress>
+      <p>Time advances only here. No real delay or retention has been measured.</p>
+      {% if day < 21 %}
+      <p>Follow-up opens on simulated day 21.</p>
+      <button class="primary" data-control="day21">Advance to simulated day 21 {{ icon("arrow") }}</button>
+      {% if not day %}<button data-control="day20">Check access on simulated day 20</button>{% endif %}
+      {% else %}
+      <button class="primary" data-control="follow">Begin unaided follow-up {{ icon("arrow") }}</button>
+      <button data-control="miss">Simulate a missed follow-up</button>
+      {% endif %}
+      {% else %}
+      <p class="eyebrow">Simulated day {{ day }}</p>
+      <h1>{{ "Follow-up missed" if phase == "missed" else "Dry run complete" }}</h1>
+      <p>{% if phase == "missed" %}Follow-up responses remain missing. {% endif %}These synthetic records describe a rehearsal. No real delay or learning gain has been measured.</p>
+      <a href="/">Return to free practice</a>
+      {% endif %}
+    </section>
+    {% endif %}
+    {% if step %}{% include "simulation_controls.html" %}
+    {% else %}<p class="sim-error" role="alert" hidden>Couldn’t start. <a href="/simulation">Reload</a></p>{% endif %}
+    <noscript>Enable JavaScript and reload to continue the simulation.</noscript>
+  </main>
+</body>
+</html>

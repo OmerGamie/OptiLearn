@@ -4,7 +4,7 @@ Can a calibration loop read a number once before the loop and still give the sam
 
 ![Mission A with both C loops, starting memory and an unanswered prediction](docs/evidence/p32-prediction-1440.png)
 
-[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p22-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [Compiler evidence](docs/evidence/p22-compiler-390.png) · [Practice question](docs/evidence/p32-review-390.png) · [Verification](docs/evidence/p33-checks.md)
+[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p41-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [Compiler evidence](docs/evidence/p22-compiler-390.png) · [Practice question](docs/evidence/p32-review-390.png) · [Privacy controls](docs/evidence/p41-privacy-390.png) · [Verification](docs/evidence/p41-checks.md)
 
 ## Run locally
 
@@ -78,9 +78,30 @@ OPTILEARN_TUTOR=local .venv/bin/python -m uvicorn optilearn.web:app --host 127.0
 
 The [experimental selector](docs/evidence/p33-review-390.png) can misread a reason. It chooses only an existing question and uses general reflection when uncertain or unavailable. The [held-out comparison](docs/TUTOR.md#paired-evaluation) found macro F1 of 0.700 for the classifier and 0.422 for the rules on 32 synthetic texts. The classifier missed the intended topic on 13 texts, including 12 neutral fallbacks. This small test cannot predict learning outcomes. No external service or key is needed.
 
+## Synthetic lecturer report
+
+Open [the lecturer report](http://127.0.0.1:8003/report) from the practice footer. Try **Mixed**, expand the exclusions and compare the two unfamiliar tasks with practice and familiar probes. **Partial** has no complete delayed pair. **Complete** and **Empty** exercise the other extremes. All four examples use invented marks independent of local rehearsals. During an active simulation, finish or withdraw before opening the report in that browser.
+
+Choose **Download synthetic JSON** or [inspect the mixed example](docs/evidence/p43-synthetic-mixed.json). Reproduce its tables without starting the server.
+
+```sh
+.venv/bin/python -m optilearn.analysis --example mixed
+.venv/bin/python -m optilearn.analysis --replay < docs/evidence/p43-synthetic-mixed.json | cmp - docs/evidence/p43-synthetic-mixed.json
+```
+
+See the [hand calculation and screenshots](docs/evidence/p43-checks.md) and [analysis rules](docs/RESEARCH.md#reading-the-synthetic-report). Practice includes prompts and a chance to revise. Its accuracy cannot establish unaided transfer or learning.
+
+## Synthetic study dry run
+
+[Start a local rehearsal](http://127.0.0.1:8003/simulation) after setup and training. Use invented responses only. Free practice stays the default. The dry run uses the experimental model or fixed reflection according to its saved assignment. If the model is missing, targeted practice falls back to neutral questions.
+
+Use separate browser profiles for separate simulated learners. Work through the [baseline](docs/evidence/p42-baseline-1440.png), sensor practice and immediate tasks. Check [day 20](docs/evidence/p42-clock-1024.png), then advance the simulated clock to day 21 for [follow-up](docs/evidence/p42-delayed-390.png). No real delay, recruitment or learning gain is implied. An active run resumes in that browser. Use **Dry run data** to erase it.
+
+See the [draft protocol and blinded review commands](docs/RESEARCH.md), [data boundaries](docs/DATA.md#synthetic-dry-run) and [verification](docs/evidence/p42-checks.md).
+
 ## Lecturer materials
 
-The [curriculum map and key](docs/CURRICULUM.md) cover a baseline, familiar retention probes and two unfamiliar transfer forms. Each pair includes a valid and an invalid proposal. The [0–3 rubric](docs/RUBRIC.md) awards only the decision point automatically. Reasoning requires human review. These files contain answers and stay outside the practice interface. There is no assessment delivery or collection. See the [independent Python and C checks](docs/evidence/p31-checks.md).
+The [curriculum map and key](docs/CURRICULUM.md) cover a baseline, familiar retention probes and two unfamiliar transfer forms. Each pair includes a valid and an invalid proposal. The [0–3 rubric](docs/RUBRIC.md) awards only the decision point automatically. Reasoning requires human review. These files contain answers and stay outside the practice interface. Only the synthetic dry run delivers assessment items. See the [independent Python and C checks](docs/evidence/p31-checks.md).
 
 ## Three-minute standalone demo
 
@@ -94,12 +115,16 @@ The [paced rehearsal](tests/walkthrough.py) uses synthetic input and scheduled p
 
 ## Local practice data
 
-Reload in the same browser session to resume a confirmed step. A session cookie identifies the pair. The local SQLite file in `data/` holds choices, progress and the selected question ID. Experimental mode also records model version, confidence when computed and any fallback reason. The first reason can guide local selection. Reasons and the rule go to the local server for validation and remain visible only in the current page. Reloading clears the text. Reset replaces both missions. See [data handling](docs/DATA.md).
+Reload in the same browser session to resume a confirmed step. The local SQLite file in `data/` stores ordered practice events, choices, question details and execution references. The first reason can guide local question selection. By default, reasons and the closing rule clear on reload.
+
+Open **Privacy and exports** below the current action to download JSON or CSV, opt into saving future reasons for personal review, erase those reasons or delete the session. Reset discards both missions and switches saving off. Downloads remain under your control. Avoid entering personal information. See [retention and the data dictionary](docs/DATA.md).
+
+For a separate deterministic example, run `.venv/bin/python -m optilearn.fixtures`. [Reconstruct the synthetic pair](docs/DATA.md#reproduce-a-synthetic-pair) from the JSON under `build/synthetic/`. No browser, compiler or practice data is needed.
 
 ## Scope and contributions
 
 This independent practice prototype has no accounts or study enrolment. The browser shows a historical measurement for checked A. A fresh run requires the CLI. The [mission notes](docs/MISSIONS.md) explain the Python model, C checks and their limits. There is no claim of institutional affiliation, classroom use or learning gain.
 
-The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, synthetic corpus, classifier, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
+The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, synthetic corpus, classifier, event exports, fixtures, synthetic protocol, review workflow, synthetic report, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
 
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Testing](docs/TESTING.md)

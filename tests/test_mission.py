@@ -1057,3 +1057,126 @@ def test_local_tutor_denies_unaided_and_ignores_instructions(page, monkeypatch):
     page.reload()
     expect(page.locator("#selector-note")).to_contain_text("Experimental local AI")
     expect(page.locator("#tutor-prompt")).to_have_text(tutor.BANK["neutral"].text)
+
+
+@pytest.mark.parametrize("width,height", [(1440, 900), (1024, 768), (390, 844), (720, 450)])
+def test_data_controls(page, width, height, monkeypatch):
+    import csv
+    from optilearn import local_tutor, train_tutor
+    from optilearn.events import Event, reconstruct
+
+    model = local_tutor.decode(train_tutor.train(train_tutor.split()[0]))
+    monkeypatch.setattr(app.state.store, "selector", model)
+    page.set_viewport_size(dict(width=width, height=height))
+    page.goto("/")
+    check_width(page)
+    panel = page.get_by_role("dialog", name="Practice data")
+    press = page.keyboard.press
+    fill_prediction(page, "=test-marker The pointer stays the same.", "Unsafe")
+    press("Tab")
+    expect(page.locator("[value=predict]")).to_be_focused()
+    press("Tab")
+    expect(page.locator("#data-open")).to_be_focused()
+    press("Enter")
+    expect(panel).to_be_visible()
+    expect(page.locator("#saving-state")).to_have_text("Off")
+    press("Tab")
+    expect(page.locator("#permission")).to_be_focused()
+    press("Enter")
+    expect(page.locator("#saving-state")).to_have_text("On")
+    check_width(page)
+    assert panel.evaluate("el => el.scrollWidth <= el.clientWidth")
+    if os.getenv("OPTILEARN_CAPTURE") == "p41" and width in (1024, 390):
+        page.screenshot(path=ROOT / f"docs/evidence/p41-privacy-{width}.png")
+    press("Escape")
+    expect(page.locator("#data-open")).to_be_focused()
+    press("Shift+Tab")
+    press("Enter")
+    expect(page.locator("#selector-note")).to_contain_text("synthetic")
+    page.reload()
+    expect(page.locator("#first .reason")).to_have_text("Reason cleared on reload.")
+    page.locator("#edit").click()
+    page.locator("[value=Safe]").check()
+    page.locator("#reason").fill("+test-revised")
+    page.locator("[value=revise]").click()
+    expect(page.locator("#trace-heading")).to_be_visible()
+    page.locator("#data-open").click()
+    expect(page.locator("#saving-state")).to_have_text("On")
+
+    def download(fmt):
+        with page.expect_download() as result:
+            panel.locator(f"[data-format={fmt}]").click()
+        file = result.value
+        assert file.suggested_filename == f"optilearn-practice.{fmt}"
+        return file.path().read_text()
+
+    data = download("json")
+    assert_no_assessment_material(data)
+    rows = [Event.model_validate(row) for row in json.loads(data)]
+    assert rows[1].model.confidence is not None and rows[1].reason.startswith("=test-marker")
+    assert rows[2].reason == "+test-revised" and rows[2].evidence_id == "examples-v1"
+    assert rows[2].engine == ("native-checked" if native._RUNNER.exists() else "python")
+    pair = reconstruct(rows)
+    assert pair.a.first.answer.prediction == "Unsafe" and pair.a.final.prediction == "Safe"
+    cells = list(csv.DictReader(download("csv").splitlines()))
+    assert cells[1]["reason_json"].startswith('text:"=test-marker')
+    assert cells[2]["reason_json"] == 'text:"+test-revised"'
+    panel.locator("#permission").click()
+    expect(page.locator("#saving-state")).to_have_text("Off")
+    for fmt in ("json", "csv"):
+        redacted = download(fmt)
+        assert "test-marker" not in redacted and "test-revised" not in redacted
+    panel.locator("#remove").click()
+    expect(panel.locator("#cancel-delete")).to_be_focused()
+    press("Enter")
+    expect(panel.locator("#remove")).to_be_focused()
+    press("Enter")
+    press("Tab")
+    expect(panel.locator("#erase")).to_be_focused()
+    press("Enter")
+    expect(page.locator("#choice")).to_be_visible()
+    assert page.locator(".lab").get_attribute("data-attempt") != str(pair.a.id)
+    expect(page.locator("#reason-saving")).to_contain_text("clears")
+    check_width(page)
+
+
+def test_private_exports_are_session_bound(page, origin):
+    page.goto("/")
+    attempt = page.locator(".lab").get_attribute("data-attempt")
+    cookie = page.context.cookies()[0]["value"]
+    request = page.request
+    stranger = page.context.browser.new_context(base_url=origin)
+    stranger.request.get("/")
+    grant = dict(attempt=attempt, retain=True, purpose="personal-export-v1", revision=0)
+    export = dict(attempt=attempt, format="json")
+    for action, body in [("export", export), ("delete", dict(attempt=attempt)), ("privacy", grant)]:
+        url = "/practice/" + action
+        assert stranger.request.post(url, data=body).status == 409
+        assert request.post(url, data=body | {"session": cookie}).status == 422
+        assert request.post(url, data=body | {"mode": "unaided"}).status == 422
+        assert request.post(url, data={}).status == 422
+        assert request.get(url).status == 405
+    stranger.close()
+    for change in ({"purpose": "research"}, {"retain": 1}, {"revision": "0"}):
+        assert request.post("/practice/privacy", data=grant | change).status == 422
+    response = request.post("/practice/export", data=export)
+    assert response.headers["cache-control"] == "no-store"
+    assert cookie not in response.text()
+    assert [e["kind"] for e in response.json()] == ["start"]
+    fill_prediction(page, "transient-before-permission")
+    page.locator("[value=predict]").click()
+    expect(page.locator("#tutor-prompt")).to_be_visible()
+    assert request.post("/practice/privacy", data=grant).status == 200
+    assert request.post("/practice/export", data=export).json()[1]["reason"] is None
+    assert request.post("/practice/privacy", data=grant | {"retain": False, "revision": 1}).status == 200
+    assert request.post("/practice/privacy", data=grant).status == 409
+    assert request.post("/practice", data=dict(attempt=attempt, action="revise", export_revision=1,
+                        reason="stale-marker", submission=str(uuid4()),
+                        answer=dict(prediction="Safe", speed="Faster", confidence=1))).status == 409
+    assert request.post("/practice", data=dict(attempt=attempt, action="keep")).status == 200
+    assert request.post("/practice", data=dict(attempt=attempt, action="finish")).status == 200
+    last = request.post("/practice/export", data=export).json()[-1]
+    assert last["evidence_id"] == "debrief-v1"
+    assert last["capture"] == ("p22-captured-a" if native._RUNNER.exists() else None)
+    assert request.post("/practice/delete", data={"attempt": attempt}).status == 204
+    assert request.post("/practice/export", data=export).status == 409

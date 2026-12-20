@@ -44,7 +44,7 @@ _ITEMS = (
 )
 ITEMS = {item.id: item for item in _ITEMS}
 
-# Membership only. A future delivery layer must counterbalance both orders.
+# Membership only. The simulation assigns both orders independently of this catalogue.
 FORMS = {
     "baseline": frozenset({"points-37-v1", "points-62-v1"}),
     "retention": frozenset({"samples-18-v1", "samples-54-v1"}),

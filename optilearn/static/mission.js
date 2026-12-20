@@ -7,6 +7,78 @@ let lab = document.querySelector(".lab");
 let pending = false;
 // Explanations belong to this document only. Never put them in browser storage.
 const reasons = new Map();
+const panel = document.querySelector("#data-panel");
+const practiceUrl = panel ? "/practice" : "/simulation/practice";
+const permission = panel?.querySelector("#permission");
+const notice = panel?.querySelector("#data-status");
+const remove = panel?.querySelector("#remove");
+const confirmation = panel?.querySelector("#confirm-delete");
+
+function showPermission() {
+  const saving = lab.dataset.retain === "yes";
+  if (panel) {
+    panel.querySelector("#saving-state").textContent = saving ? "On" : "Off";
+    permission.textContent = saving ? "Stop saving and erase saved reasons" : "Save future reasons for this pair";
+  }
+  const hint = lab.querySelector("#reason-saving");
+  if (hint) hint.textContent = saving ? "Your export will include this reason." : "Reason clears on reload.";
+}
+
+async function manage(path, fields) {
+  if (pending) return;
+  pending = true;
+  notice.textContent = "Working…";
+  try {
+    const response = await fetch("/practice/" + path, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({attempt: lab.dataset.attempt, ...fields}),
+      signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) throw new Error();
+    if (path === "delete") {
+      reasons.clear();
+      location.replace("/");
+    } else if (path === "privacy") {
+      const setting = await response.json();
+      lab.dataset.revision = setting.revision;
+      lab.dataset.retain = setting.retain ? "yes" : "no";
+      showPermission();
+      notice.textContent = fields.retain ? "Only new reasons will be saved." : "Saving is off. Saved reasons erased.";
+    } else {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(await response.blob());
+      link.download = "optilearn-practice." + fields.format;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      notice.textContent = "Download requested.";
+    }
+  } catch {
+    notice.textContent = "Couldn’t confirm this action. Reload the page to check your data.";
+  } finally {
+    pending = false;
+  }
+}
+
+if (panel) {
+  permission.addEventListener("click", () => manage("privacy", {
+    purpose: "personal-export-v1", revision: Number(lab.dataset.revision), retain: lab.dataset.retain !== "yes",
+  }));
+  for (const button of panel.querySelectorAll("[data-format]")) {
+    button.addEventListener("click", () => manage("export", {format: button.dataset.format}));
+  }
+  remove.addEventListener("click", () => {
+    remove.hidden = true;
+    confirmation.hidden = false;
+    panel.querySelector("#cancel-delete").focus();
+  });
+  panel.querySelector("#cancel-delete").addEventListener("click", () => {
+    confirmation.hidden = true;
+    remove.hidden = false;
+    remove.focus();
+  });
+  panel.querySelector("#erase").addEventListener("click", () => manage("delete", {}));
+}
 
 function updateTrace() {
   const chosen = lab.querySelector("[name=example]:checked").value;
@@ -20,6 +92,13 @@ function updateTrace() {
 }
 
 function activate() {
+  showPermission();
+  lab.querySelector("#data-open")?.addEventListener("click", () => {
+    notice.textContent = "";
+    remove.hidden = false;
+    confirmation.hidden = true;
+    panel.showModal();
+  });
   document.querySelector(".skip").hash = lab.dataset.stage === "trace" ? "trace-heading" : "prediction";
   lab.querySelector(".trace")?.addEventListener("change", updateTrace);
   const toggle = lab.querySelector("#view-toggle");
@@ -82,6 +161,7 @@ async function submit(event) {
     }
     command.answer = {prediction, speed, confidence: Number(confidence)};
     command.reason = reason.trim();
+    if (lab.dataset.retain === "yes") command.export_revision = Number(lab.dataset.revision);
     command.submission = form.dataset.submission ??= crypto.randomUUID();
   }
 
@@ -93,7 +173,7 @@ async function submit(event) {
   controls.inert = true;
   status.textContent = "Saving your step…";
   try {
-    const response = await fetch("/practice", {
+    const response = await fetch(practiceUrl, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(command),

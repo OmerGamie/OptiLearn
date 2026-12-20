@@ -390,3 +390,30 @@ dt { font-weight: 600; color: var(--action); margin-top: 10px; }
   border-radius: 8px;
   overflow-x: auto;
 }
+
+#data-open {
+  width: 100%;
+  margin-top: 12px;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  color: var(--body);
+  padding-top: 10px;
+}
+#data-open .icon { width: 16px; height: 16px; }
+#data-panel { width: min(472px, 94%); max-height: 90dvh; }
+#data-panel section { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+#data-panel h2 { font-size: 1.3rem; }
+#data-panel h3 { margin: 0; font-size: 1rem; }
+#data-panel p { margin-top: 5px; font-size: .92rem; }
+#data-panel section button { width: auto; text-align: left; }
+#saving-state { margin-left: 6px; color: var(--action); font-size: .9rem; }
+#permission { margin-top: 8px; }
+#data-panel button:focus-visible { border-radius: 6px; }
+.downloads { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+#data-panel .downloads button { flex: 1 1 130px; border: 1px solid #acc4bc; border-radius: 9px; }
+#erase, #remove { color: #993525; }
+#cancel-delete { margin-right: 16px; }
+#data-panel #data-status { color: var(--action); min-height: 1.5em; }
+
+footer.wrap { padding-bottom: 24px; font-size: .9rem; }
+footer.wrap a { color: var(--action); display: inline-flex; align-items: center; min-height: 44px; }
