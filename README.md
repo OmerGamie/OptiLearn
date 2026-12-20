@@ -78,6 +78,19 @@ OPTILEARN_TUTOR=local .venv/bin/python -m uvicorn optilearn.web:app --host 127.0
 
 The [experimental selector](docs/evidence/p33-review-390.png) can misread a reason. It chooses only an existing question and uses general reflection when uncertain or unavailable. The [held-out comparison](docs/TUTOR.md#paired-evaluation) found macro F1 of 0.700 for the classifier and 0.422 for the rules on 32 synthetic texts. The classifier missed the intended topic on 13 texts, including 12 neutral fallbacks. This small test cannot predict learning outcomes. No external service or key is needed.
 
+## Synthetic lecturer report
+
+Open [the lecturer report](http://127.0.0.1:8003/report) from the practice footer. Try **Mixed**, expand the exclusions and compare the two unfamiliar tasks with practice and familiar probes. **Partial** has no complete delayed pair. **Complete** and **Empty** exercise the other extremes. All four examples use invented marks independent of local rehearsals. During an active simulation, finish or withdraw before opening the report in that browser.
+
+Choose **Download synthetic JSON** or [inspect the mixed example](docs/evidence/p43-synthetic-mixed.json). Reproduce its tables without starting the server.
+
+```sh
+.venv/bin/python -m optilearn.analysis --example mixed
+.venv/bin/python -m optilearn.analysis --replay < docs/evidence/p43-synthetic-mixed.json | cmp - docs/evidence/p43-synthetic-mixed.json
+```
+
+See the [hand calculation and screenshots](docs/evidence/p43-checks.md) and [analysis rules](docs/RESEARCH.md#reading-the-synthetic-report). Practice includes prompts and a chance to revise. Its accuracy cannot establish unaided transfer or learning.
+
 ## Synthetic study dry run
 
 [Start a local rehearsal](http://127.0.0.1:8003/simulation) after setup and training. Use invented responses only. Free practice stays the default. The dry run uses the experimental model or fixed reflection according to its saved assignment. If the model is missing, targeted practice falls back to neutral questions.
@@ -112,6 +125,6 @@ For a separate deterministic example, run `.venv/bin/python -m optilearn.fixture
 
 This independent practice prototype has no accounts or study enrolment. The browser shows a historical measurement for checked A. A fresh run requires the CLI. The [mission notes](docs/MISSIONS.md) explain the Python model, C checks and their limits. There is no claim of institutional affiliation, classroom use or learning gain.
 
-The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, synthetic corpus, classifier, event exports, fixtures, synthetic protocol, review workflow, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
+The supplied design brief defines the sensor exercise, C examples and rubric criteria. OpenAI Codex implemented the application, authored the interface, illustrations, assessment items, scoring examples, practice questions, rules, synthetic corpus, classifier, event exports, fixtures, synthetic protocol, review workflow, synthetic report, tests and supporting records, and ran the documented checks. No independent educator has reviewed the bank.
 
 [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Testing](docs/TESTING.md)

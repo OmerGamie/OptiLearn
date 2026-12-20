@@ -17,7 +17,9 @@ from pygments.formatters import HtmlFormatter
 from pygments.lexers import CLexer
 
 from . import local_tutor, tutor
+from .analysis import document, encode
 from .assessment import ITEMS
+from .report_examples import REPORT_EXAMPLES, examples
 from .benchmark import captured_demo
 from .events import csv_export, json_export
 from .missions import EXAMPLES, READINGS, SENSOR_A, SENSOR_B, Mission
@@ -295,3 +297,21 @@ def control(request: Request, command: Control):
     if run is None:
         response.delete_cookie(SIMULATION, httponly=True, samesite="strict")
     return response
+
+
+@app.get("/report")
+@app.get("/report/example.json")
+def lecturer_report(request: Request, example: str = "mixed"):
+    if _active(request):
+        return PlainTextResponse("Report unavailable during a synthetic run.", status_code=403, headers=HEADERS)
+    if example not in REPORT_EXAMPLES or set(request.query_params) - {"example"}:
+        return PlainTextResponse("Unknown synthetic example.", status_code=422, headers=HEADERS)
+    data = document(example, examples(example))
+    if request.url.path.endswith(".json"):
+        filename = f"optilearn-synthetic-{example}.json"
+        return Response(encode(data), media_type="application/json",
+                        headers={**HEADERS, "Content-Disposition": f'attachment; filename="{filename}"'})
+    return templates.TemplateResponse(
+        request=request, name="report.html", headers=HEADERS,
+        context=dict(report=data["summary"], example=example, examples=REPORT_EXAMPLES),
+    )

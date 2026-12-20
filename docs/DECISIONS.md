@@ -87,3 +87,11 @@
 | Check delayed eligibility in minutes | Wait for wall time or simulate days | Only the waiting state can advance its labelled clock. Day 20 exercises denial. Day 21 permits follow-up or explicit absence. This tests access logic only. |
 | Avoid contamination of unaided responses | Hide lab elements or deliver only one public item | A dedicated template receives the current public item. The server checks the phase and single-use step before writes. This cannot prevent looking at local files or a separate browser. |
 | Preserve independent judgements | Expose scores in a shared view or separate offline packets | Export only permitted synthetic prose with random codes after closure. Two immutable originals precede any consensus. Prose can still disclose context. File access and independent work require operator discipline. |
+
+## 20 December 2026 · P4.3
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Make a report reproducible without exposing rehearsal records | Serve a live cohort or generate fixed examples | Four deterministic examples drive HTML and JSON. A separate offline command can read local synthetic aggregates. The web report intentionally never updates from saved sessions. |
+| Show attrition without double counting | Count every gap or assign one primary exclusion | Use ordered reasons for each incomplete learner. Preserve individual gaps in fictional rows. Show extreme bounds alongside complete-case results. |
+| Preserve scoring and agreement | Use consensus throughout or retain paired originals | Share the final-mark rule with offline scoring. Use originals for agreement, including unresolved differences. Very small or constant samples limit interpretation. |

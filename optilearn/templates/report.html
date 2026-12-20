@@ -1,0 +1,144 @@
+{% set arms = {'targeted':'AI-selected', 'general':'General'} -%}
+{% set stages = {'baseline':'Baseline', 'immediate':'Immediate transfer', 'delayed':'Delayed transfer', 'retention':'Familiar retention'} -%}
+{% set reasons = {'missed':'Missed follow-up', 'outstanding':'No delayed work yet', 'partial':'Only one task submitted', 'missing_decision':'Missing decision', 'missing_reason':'Missing reasoning', 'unavailable':'Text unavailable', 'pending':'Awaiting reviews', 'disputed':'Unresolved disagreement'} -%}
+{% macro num(value, fmt='%.2f') %}{{ fmt|format(value) if value is not none else '—' }}{% endmacro -%}
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Synthetic lecturer report · {{ example|capitalize }} · OptiLearn</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/lab.css">
+  <link rel="stylesheet" href="/static/report.css">
+</head>
+<body>
+  <a class="skip" href="#primary">Skip to delayed transfer</a>
+  <header class="topbar"><div class="wrap">
+    <div class="brand"><img src="/static/mark.svg" alt="" width="32" height="32">OptiLearn</div>
+    <a href="/">Back to practice</a>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <p class="label">Synthetic example · {{ report.assigned }} assigned</p>
+      <h1>Lecturer report</h1>
+      <p>Invented responses and ratings illustrate the scoring rules. The 21-day interval is simulated. These figures cannot establish learning or real retention.</p>
+    </div>
+    <div class="tools">
+      <nav aria-label="Synthetic cohort">
+        {% for name in examples %}
+        <a href="/report?example={{ name }}"{% if name == example %} aria-current="page"{% endif %}>{{ name|capitalize }}</a>
+        {% endfor %}
+      </nav>
+      <a class="download" href="/report/example.json?example={{ example }}" download>Download synthetic JSON</a>
+    </div>
+    <section class="panel" id="primary" tabindex="-1">
+      <p class="label">Primary outcome · Simulated day 21</p>
+      <h2>Delayed transfer</h2>
+      {% if not report.assigned %}
+      <p><strong>No assignments.</strong> This example has no observations.</p>
+      {% elif not report.delayed.complete %}
+      <p><strong>No complete pairs.</strong> All {{ report.assigned }} assigned learners are excluded from the mean.</p>
+      {% else %}
+      <p><strong>{{ report.delayed.complete }} of {{ report.assigned }}</strong> assigned learners have complete scores. {{ report.delayed.excluded }} excluded.</p>
+      {% endif %}
+      <table id="means">
+        <caption class="visually-hidden">Delayed transfer by assigned prompt, in points out of three</caption>
+        <thead><tr><th scope="col">Prompt</th><th scope="col">Complete / assigned</th><th scope="col">Excluded</th><th scope="col">Mean / 3</th></tr></thead>
+        <tbody>
+        {% for arm, label in arms.items() %}
+          {% set d = report.arms[arm].stages.delayed %}
+          <tr><th scope="row">{{ label }}</th><td>{{ d.complete }} / {{ d.assigned }}</td><td>{{ d.excluded }}</td>
+            <td>{% if d.mean is not none %}<meter aria-hidden="true" value="{{ d.mean }}" min="0" max="3"></meter>{% endif %}<strong>{{ num(d.mean) }}</strong></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if report.difference is not none %}
+      <p class="difference">AI-selected minus general reflection <strong>{{ num(report.difference, '%+.2f') }} points</strong></p>
+      {% endif %}
+      <p>Average the two unfamiliar tasks for each learner, then average within each assigned group. Each task needs a decision and final human marks for dependency and justification. A dash means no estimate.</p>
+      <details>
+        <summary>Exclusions and possible ranges</summary>
+        <table id="exclusions">
+          <caption>First applicable reason per learner</caption>
+          <thead><tr><th scope="col">Reason</th>{% for label in arms.values() %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+          <tbody>{% for key, name in reasons.items() %}
+          <tr><th scope="row">{{ name }}</th>{% for arm in arms %}<td>{{ report.arms[arm].stages.delayed.exclusions[key] }}</td>{% endfor %}</tr>
+          {% endfor %}</tbody>
+        </table>
+        {% if report.assigned %}
+        <p>Selective return and permission to retain text can change the comparison. These ranges show the group means if all excluded learners scored 0 or all scored 3.</p>
+        <ul>{% for arm,label in arms.items() %}
+          {% set bounds = report.arms[arm].stages.delayed.bounds %}
+          {% if bounds %}<li>{{ label }} · {{ num(bounds[0], '%.3f') }} to {{ num(bounds[1], '%.3f') }}</li>{% endif %}
+        {% endfor %}</ul>
+        {% endif %}
+      </details>
+    </section>
+    <section class="panel">
+      <h2>Unaided decisions</h2>
+      <p>Accuracy counts correct choices among submitted decisions. Unsure earns zero. Missing includes blank decisions and tasks never submitted.</p>
+      <div class="columns">
+        {% for arm,label in arms.items() %}
+        <table class="decisions">
+          <caption>{{ label }} · {{ report.arms[arm].stages.baseline.expected }} tasks per stage</caption>
+          <thead><tr><th scope="col">Stage</th><th scope="col">Correct / answered</th><th scope="col">Missing</th></tr></thead>
+          <tbody>{% for stage,name in stages.items() %}
+            {% set s = report.arms[arm].stages[stage] %}
+            <tr><th scope="row">{{ name }}</th><td>{{ s.correct }} / {{ s.decisions }}</td><td>{{ s.missing }}</td></tr>
+          {% endfor %}</tbody>
+        </table>
+        {% endfor %}
+      </div>
+      <details>
+        <summary>Transfer by form and occasion</summary>
+        <p>Each learner switches forms after immediate transfer. Complete counts require both fully scored tasks. Form difficulty may differ.</p>
+        <div class="columns">
+        {% for arm,label in arms.items() %}
+          <table>
+            <caption>{{ label }} · Complete / assigned</caption>
+            <thead><tr><th scope="col">Occasion</th><th scope="col">Form X</th><th scope="col">Form Y</th></tr></thead>
+            <tbody>{% for stage,forms in report.arms[arm].forms.items() %}
+              <tr><th scope="row">{{ stage|capitalize }}</th>{% for s in forms.values() %}<td>{{ s.complete }} / {{ s.assigned }}</td>{% endfor %}</tr>
+            {% endfor %}</tbody>
+          </table>
+        {% endfor %}
+        </div>
+      </details>
+    </section>
+    <section class="panel">
+      <h2>Practice choices</h2>
+      <p>Prompts and a second look can change answers on familiar examples. Practice accuracy alone cannot show whether someone can reason unaided on a new task.</p>
+      <table id="practice">
+        <caption>Two opportunities per learner</caption>
+        <thead><tr><th scope="col">Measure</th>{% for label in arms.values() %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for key,name in [('expected','Planned choices'), ('first','First correct / answered'), ('final','Final correct / answered'), ('kept','Kept'), ('revised','Revised'), ('changed','Changed decision'), ('pending','Awaiting keep or revision'), ('first_confidence','First confidence'), ('final_confidence','Final confidence')] %}
+          <tr><th scope="row">{{ name }}</th>
+            {% for arm in arms %}
+            {% set p = report.arms[arm].practice %}
+            <td>{% if key in ('first','final') %}{{ p[key ~ '_correct'] }} / {{ p[key] }}{% elif 'confidence' in key %}{{ num(p[key]) }}{% else %}{{ p[key] }}{% endif %}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <p>Confidence is the mean self-rating from 1 to 5 over the corresponding answered choices. Keeping preserves the choice and confidence. A revision can leave the decision unchanged.</p>
+    </section>
+    <section class="panel">
+      <h2>Reviewer agreement</h2>
+      <p>Two original ratings per paired response, before reconciliation. Of {{ report.responses }} tasks submitted across unaided stages, {{ report.agreement.dependency.paired }} had both reviews.</p>
+      <table id="agreement">
+        <caption class="visually-hidden">Agreement for binary human marks</caption>
+        <thead><tr><th scope="col">Criterion</th><th scope="col">Agree / paired</th><th scope="col">Raw</th><th scope="col">Cohen’s kappa</th></tr></thead>
+        <tbody>{% for key,a in report.agreement.items() %}
+          <tr><th scope="row">{{ key|capitalize }}</th><td>{{ a.agreed }} / {{ a.paired }}</td>
+          <td>{{ num(a.proportion * 100, '%.0f%%') if a.paired else '—' }}</td><td>{{ num(a.kappa, '%.3f') }}</td></tr>
+        {% endfor %}</tbody>
+      </table>
+      <p>Kappa adjusts for chance agreement. It is undefined with no pairs or when chance agreement is 100%. Synthetic marks cannot establish reviewer reliability.</p>
+    </section>
+    <p class="note">Synthetic examples only · The experimental local selector includes neutral fallbacks in its assigned group. The comparison with fixed general reflection cannot isolate the effect of adaptive selection.</p>
+  </main>
+</body>
+</html>

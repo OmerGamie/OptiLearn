@@ -120,3 +120,19 @@ OPTILEARN_CAPTURE=p42 .venv/bin/python -m pytest -q tests/test_simulation.py
 For a live run follow [the protocol](RESEARCH.md). Confirm a saved browser resumes the same step after restarting the server. On day 20 check that the follow-up has no entry action. On day 21, try the missed branch in a separate run. Check that only explicitly permitted explanations from closed runs enter the two packets. Unavailable marks stay unset. In **Dry run data**, revoke text retention and repeat the export. Delete the rehearsal to return to a fresh start.
 
 The [evidence record](evidence/p42-checks.md) includes run commands, observed order, keyboard zoom, blocked requests and review checks. The capture command refreshes six synthetic views in a fresh temporary database. No external evaluation service is required.
+
+## Synthetic lecturer report
+
+After setup, exercise the [arithmetic and snapshot tests](../tests/test_report.py) and the [real browser downloads](../tests/test_report_browser.py).
+
+```sh
+.venv/bin/python -m pytest -q tests/test_report.py tests/test_report_browser.py
+.venv/bin/python -m optilearn.analysis --example mixed | cmp - docs/evidence/p43-synthetic-mixed.json
+.venv/bin/python -m optilearn.analysis --replay < docs/evidence/p43-synthetic-mixed.json | cmp - docs/evidence/p43-synthetic-mixed.json
+```
+
+The first comparison regenerates the fictional rows. The second validates and recomputes from them, ignoring the saved summary. Try `--example empty`, `--example partial` and `--example complete` for edge cases. See the [worksheet and screenshots](evidence/p43-checks.md).
+
+Open [the report](http://127.0.0.1:8003/report) on a running server outside an active rehearsal. Tab through the cohort links, download and disclosures. Check both tables inside the form breakdown, empty means and keyboard focus. Download each JSON and compare its summary against the tables. An active simulation should return HTTP 403 on both report routes.
+
+For a separate offline aggregate of an existing, synthetic-only rehearsal file use `.venv/bin/python -m optilearn.analysis --study data/synthetic-study.sqlite3`. Keep the output private. This optional command requires the version 1 study schema. Tests use disposable databases. The browser has no access to local aggregate results.

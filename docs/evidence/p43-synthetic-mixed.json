@@ -1,0 +1,1209 @@
+{
+  "cases": [
+    {
+      "condition": "targeted",
+      "immediate": "transfer-x",
+      "phase": "complete",
+      "practice": [
+        {
+          "action": "keep",
+          "changed": false,
+          "confidence": 3,
+          "final": 1,
+          "final_confidence": 3,
+          "first": 1,
+          "task": "sensor-a-v1"
+        },
+        {
+          "action": "revise",
+          "changed": true,
+          "confidence": 2,
+          "final": 1,
+          "final_confidence": 4,
+          "first": 0,
+          "task": "sensor-b-v1"
+        }
+      ],
+      "responses": [
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-62-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-37-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "prices-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "frames-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {
+            "one": [
+              1,
+              1
+            ],
+            "two": [
+              1,
+              1
+            ]
+          },
+          "reason": "available",
+          "stage": "delayed",
+          "task": "bins-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {
+            "one": [
+              1,
+              0
+            ],
+            "two": [
+              1,
+              0
+            ]
+          },
+          "reason": "available",
+          "stage": "delayed",
+          "task": "levels-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "retention",
+          "task": "samples-18-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "retention",
+          "task": "samples-54-v1"
+        }
+      ]
+    },
+    {
+      "condition": "general",
+      "immediate": "transfer-y",
+      "phase": "complete",
+      "practice": [
+        {
+          "action": "keep",
+          "changed": false,
+          "confidence": 3,
+          "final": 1,
+          "final_confidence": 3,
+          "first": 1,
+          "task": "sensor-a-v1"
+        },
+        {
+          "action": "revise",
+          "changed": false,
+          "confidence": 2,
+          "final": 0,
+          "final_confidence": 4,
+          "first": 0,
+          "task": "sensor-b-v1"
+        }
+      ],
+      "responses": [
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-37-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-62-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "bins-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "levels-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {
+            "one": [
+              1,
+              0
+            ],
+            "two": [
+              1,
+              0
+            ]
+          },
+          "reason": "available",
+          "stage": "delayed",
+          "task": "prices-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {
+            "one": [
+              0,
+              1
+            ],
+            "two": [
+              0,
+              1
+            ]
+          },
+          "reason": "available",
+          "stage": "delayed",
+          "task": "frames-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "retention",
+          "task": "samples-54-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "retention",
+          "task": "samples-18-v1"
+        }
+      ]
+    },
+    {
+      "condition": "targeted",
+      "immediate": "transfer-y",
+      "phase": "complete",
+      "practice": [
+        {
+          "action": "keep",
+          "changed": false,
+          "confidence": 3,
+          "final": 1,
+          "final_confidence": 3,
+          "first": 1,
+          "task": "sensor-a-v1"
+        },
+        {
+          "action": "revise",
+          "changed": true,
+          "confidence": 2,
+          "final": 1,
+          "final_confidence": 4,
+          "first": 0,
+          "task": "sensor-b-v1"
+        }
+      ],
+      "responses": [
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-62-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-37-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "levels-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "bins-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {
+            "consensus": [
+              0,
+              1
+            ],
+            "one": [
+              0,
+              1
+            ],
+            "two": [
+              1,
+              1
+            ]
+          },
+          "reason": "available",
+          "stage": "delayed",
+          "task": "frames-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {
+            "one": [
+              1,
+              1
+            ],
+            "two": [
+              1,
+              1
+            ]
+          },
+          "reason": "available",
+          "stage": "delayed",
+          "task": "prices-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "retention",
+          "task": "samples-18-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "retention",
+          "task": "samples-54-v1"
+        }
+      ]
+    },
+    {
+      "condition": "general",
+      "immediate": "transfer-x",
+      "phase": "complete",
+      "practice": [
+        {
+          "action": "keep",
+          "changed": false,
+          "confidence": 3,
+          "final": 1,
+          "final_confidence": 3,
+          "first": 1,
+          "task": "sensor-a-v1"
+        },
+        {
+          "action": "revise",
+          "changed": false,
+          "confidence": 2,
+          "final": 0,
+          "final_confidence": 4,
+          "first": 0,
+          "task": "sensor-b-v1"
+        }
+      ],
+      "responses": [
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-37-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-62-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "frames-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "prices-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {
+            "one": [
+              0,
+              0
+            ],
+            "two": [
+              0,
+              0
+            ]
+          },
+          "reason": "available",
+          "stage": "delayed",
+          "task": "levels-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {
+            "one": [
+              1,
+              1
+            ],
+            "two": [
+              1,
+              1
+            ]
+          },
+          "reason": "available",
+          "stage": "delayed",
+          "task": "bins-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "retention",
+          "task": "samples-54-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "retention",
+          "task": "samples-18-v1"
+        }
+      ]
+    },
+    {
+      "condition": "targeted",
+      "immediate": "transfer-y",
+      "phase": "missed",
+      "practice": [
+        {
+          "action": "keep",
+          "changed": false,
+          "confidence": 3,
+          "final": 1,
+          "final_confidence": 3,
+          "first": 1,
+          "task": "sensor-a-v1"
+        },
+        {
+          "action": "revise",
+          "changed": true,
+          "confidence": 2,
+          "final": 1,
+          "final_confidence": 4,
+          "first": 0,
+          "task": "sensor-b-v1"
+        }
+      ],
+      "responses": [
+        {
+          "decision_point": null,
+          "marks": {},
+          "reason": "missing",
+          "stage": "baseline",
+          "task": "points-37-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-62-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "bins-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "levels-v1"
+        }
+      ]
+    },
+    {
+      "condition": "general",
+      "immediate": "transfer-x",
+      "phase": "complete",
+      "practice": [
+        {
+          "action": "keep",
+          "changed": false,
+          "confidence": 3,
+          "final": 1,
+          "final_confidence": 3,
+          "first": 1,
+          "task": "sensor-a-v1"
+        },
+        {
+          "action": "revise",
+          "changed": false,
+          "confidence": 2,
+          "final": 0,
+          "final_confidence": 4,
+          "first": 0,
+          "task": "sensor-b-v1"
+        }
+      ],
+      "responses": [
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "unavailable",
+          "stage": "baseline",
+          "task": "points-62-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "unavailable",
+          "stage": "baseline",
+          "task": "points-37-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "unavailable",
+          "stage": "immediate",
+          "task": "prices-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "unavailable",
+          "stage": "immediate",
+          "task": "frames-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "unavailable",
+          "stage": "delayed",
+          "task": "bins-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "unavailable",
+          "stage": "delayed",
+          "task": "levels-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "unavailable",
+          "stage": "retention",
+          "task": "samples-18-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "unavailable",
+          "stage": "retention",
+          "task": "samples-54-v1"
+        }
+      ]
+    },
+    {
+      "condition": "general",
+      "immediate": "transfer-y",
+      "phase": "complete",
+      "practice": [
+        {
+          "action": "keep",
+          "changed": false,
+          "confidence": 3,
+          "final": 1,
+          "final_confidence": 3,
+          "first": 1,
+          "task": "sensor-a-v1"
+        },
+        {
+          "action": "revise",
+          "changed": true,
+          "confidence": 2,
+          "final": 1,
+          "final_confidence": 4,
+          "first": 0,
+          "task": "sensor-b-v1"
+        }
+      ],
+      "responses": [
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-62-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-37-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "levels-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "bins-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {
+            "one": [
+              1,
+              1
+            ],
+            "two": [
+              1,
+              0
+            ]
+          },
+          "reason": "available",
+          "stage": "delayed",
+          "task": "frames-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {
+            "one": [
+              0,
+              0
+            ],
+            "two": [
+              0,
+              0
+            ]
+          },
+          "reason": "available",
+          "stage": "delayed",
+          "task": "prices-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "retention",
+          "task": "samples-18-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "retention",
+          "task": "samples-54-v1"
+        }
+      ]
+    },
+    {
+      "condition": "targeted",
+      "immediate": "transfer-x",
+      "phase": "delayed",
+      "practice": [
+        {
+          "action": "keep",
+          "changed": false,
+          "confidence": 3,
+          "final": 1,
+          "final_confidence": 3,
+          "first": 1,
+          "task": "sensor-a-v1"
+        },
+        {
+          "action": "revise",
+          "changed": false,
+          "confidence": 2,
+          "final": 0,
+          "final_confidence": 4,
+          "first": 0,
+          "task": "sensor-b-v1"
+        }
+      ],
+      "responses": [
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-37-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "baseline",
+          "task": "points-62-v1"
+        },
+        {
+          "decision_point": 0,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "frames-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "immediate",
+          "task": "prices-v1"
+        },
+        {
+          "decision_point": 1,
+          "marks": {},
+          "reason": "available",
+          "stage": "delayed",
+          "task": "levels-v1"
+        }
+      ]
+    }
+  ],
+  "example": "mixed",
+  "mode": "synthetic",
+  "protocol": "synthetic-v1",
+  "schema_version": 1,
+  "summary": {
+    "agreement": {
+      "dependency": {
+        "agreed": 9,
+        "kappa": 0.782608695652174,
+        "paired": 10,
+        "proportion": 0.9
+      },
+      "justification": {
+        "agreed": 9,
+        "kappa": 0.8,
+        "paired": 10,
+        "proportion": 0.9
+      }
+    },
+    "arms": {
+      "general": {
+        "forms": {
+          "delayed": {
+            "transfer-x": {
+              "assigned": 2,
+              "bounds": [
+                1.0,
+                2.5
+              ],
+              "complete": 1,
+              "correct": 3,
+              "decisions": 4,
+              "excluded": 1,
+              "exclusions": {
+                "disputed": 1,
+                "missed": 0,
+                "missing_decision": 0,
+                "missing_reason": 0,
+                "outstanding": 0,
+                "partial": 0,
+                "pending": 0,
+                "unavailable": 0
+              },
+              "expected": 4,
+              "mean": 2,
+              "missing": 0,
+              "submitted": 4
+            },
+            "transfer-y": {
+              "assigned": 2,
+              "bounds": [
+                0.75,
+                2.25
+              ],
+              "complete": 1,
+              "correct": 3,
+              "decisions": 4,
+              "excluded": 1,
+              "exclusions": {
+                "disputed": 0,
+                "missed": 0,
+                "missing_decision": 0,
+                "missing_reason": 0,
+                "outstanding": 0,
+                "partial": 0,
+                "pending": 0,
+                "unavailable": 1
+              },
+              "expected": 4,
+              "mean": 1.5,
+              "missing": 0,
+              "submitted": 4
+            }
+          },
+          "immediate": {
+            "transfer-x": {
+              "assigned": 2,
+              "bounds": [
+                0.0,
+                3.0
+              ],
+              "complete": 0,
+              "correct": 2,
+              "decisions": 4,
+              "excluded": 2,
+              "exclusions": {
+                "disputed": 0,
+                "missed": 0,
+                "missing_decision": 0,
+                "missing_reason": 0,
+                "outstanding": 0,
+                "partial": 0,
+                "pending": 1,
+                "unavailable": 1
+              },
+              "expected": 4,
+              "mean": null,
+              "missing": 0,
+              "submitted": 4
+            },
+            "transfer-y": {
+              "assigned": 2,
+              "bounds": [
+                0.0,
+                3.0
+              ],
+              "complete": 0,
+              "correct": 2,
+              "decisions": 4,
+              "excluded": 2,
+              "exclusions": {
+                "disputed": 0,
+                "missed": 0,
+                "missing_decision": 0,
+                "missing_reason": 0,
+                "outstanding": 0,
+                "partial": 0,
+                "pending": 2,
+                "unavailable": 0
+              },
+              "expected": 4,
+              "mean": null,
+              "missing": 0,
+              "submitted": 4
+            }
+          }
+        },
+        "practice": {
+          "changed": 1,
+          "expected": 8,
+          "final": 8,
+          "final_confidence": 3.5,
+          "final_correct": 5,
+          "first": 8,
+          "first_confidence": 2.5,
+          "first_correct": 4,
+          "kept": 4,
+          "pending": 0,
+          "revised": 4
+        },
+        "stages": {
+          "baseline": {
+            "assigned": 4,
+            "bounds": [
+              0.0,
+              3.0
+            ],
+            "complete": 0,
+            "correct": 4,
+            "decisions": 8,
+            "excluded": 4,
+            "exclusions": {
+              "disputed": 0,
+              "missed": 0,
+              "missing_decision": 0,
+              "missing_reason": 0,
+              "outstanding": 0,
+              "partial": 0,
+              "pending": 3,
+              "unavailable": 1
+            },
+            "expected": 8,
+            "mean": null,
+            "missing": 0,
+            "submitted": 8
+          },
+          "delayed": {
+            "assigned": 4,
+            "bounds": [
+              0.875,
+              2.375
+            ],
+            "complete": 2,
+            "correct": 6,
+            "decisions": 8,
+            "excluded": 2,
+            "exclusions": {
+              "disputed": 1,
+              "missed": 0,
+              "missing_decision": 0,
+              "missing_reason": 0,
+              "outstanding": 0,
+              "partial": 0,
+              "pending": 0,
+              "unavailable": 1
+            },
+            "expected": 8,
+            "mean": 1.75,
+            "missing": 0,
+            "submitted": 8
+          },
+          "immediate": {
+            "assigned": 4,
+            "bounds": [
+              0.0,
+              3.0
+            ],
+            "complete": 0,
+            "correct": 4,
+            "decisions": 8,
+            "excluded": 4,
+            "exclusions": {
+              "disputed": 0,
+              "missed": 0,
+              "missing_decision": 0,
+              "missing_reason": 0,
+              "outstanding": 0,
+              "partial": 0,
+              "pending": 3,
+              "unavailable": 1
+            },
+            "expected": 8,
+            "mean": null,
+            "missing": 0,
+            "submitted": 8
+          },
+          "retention": {
+            "assigned": 4,
+            "bounds": [
+              0.0,
+              3.0
+            ],
+            "complete": 0,
+            "correct": 4,
+            "decisions": 8,
+            "excluded": 4,
+            "exclusions": {
+              "disputed": 0,
+              "missed": 0,
+              "missing_decision": 0,
+              "missing_reason": 0,
+              "outstanding": 0,
+              "partial": 0,
+              "pending": 3,
+              "unavailable": 1
+            },
+            "expected": 8,
+            "mean": null,
+            "missing": 0,
+            "submitted": 8
+          }
+        }
+      },
+      "targeted": {
+        "forms": {
+          "delayed": {
+            "transfer-x": {
+              "assigned": 2,
+              "bounds": [
+                1.25,
+                2.75
+              ],
+              "complete": 1,
+              "correct": 2,
+              "decisions": 2,
+              "excluded": 1,
+              "exclusions": {
+                "disputed": 0,
+                "missed": 1,
+                "missing_decision": 0,
+                "missing_reason": 0,
+                "outstanding": 0,
+                "partial": 0,
+                "pending": 0,
+                "unavailable": 0
+              },
+              "expected": 4,
+              "mean": 2.5,
+              "missing": 2,
+              "submitted": 2
+            },
+            "transfer-y": {
+              "assigned": 2,
+              "bounds": [
+                1.0,
+                2.5
+              ],
+              "complete": 1,
+              "correct": 2,
+              "decisions": 3,
+              "excluded": 1,
+              "exclusions": {
+                "disputed": 0,
+                "missed": 0,
+                "missing_decision": 0,
+                "missing_reason": 0,
+                "outstanding": 0,
+                "partial": 1,
+                "pending": 0,
+                "unavailable": 0
+              },
+              "expected": 4,
+              "mean": 2,
+              "missing": 1,
+              "submitted": 3
+            }
+          },
+          "immediate": {
+            "transfer-x": {
+              "assigned": 2,
+              "bounds": [
+                0.0,
+                3.0
+              ],
+              "complete": 0,
+              "correct": 2,
+              "decisions": 4,
+              "excluded": 2,
+              "exclusions": {
+                "disputed": 0,
+                "missed": 0,
+                "missing_decision": 0,
+                "missing_reason": 0,
+                "outstanding": 0,
+                "partial": 0,
+                "pending": 2,
+                "unavailable": 0
+              },
+              "expected": 4,
+              "mean": null,
+              "missing": 0,
+              "submitted": 4
+            },
+            "transfer-y": {
+              "assigned": 2,
+              "bounds": [
+                0.0,
+                3.0
+              ],
+              "complete": 0,
+              "correct": 2,
+              "decisions": 4,
+              "excluded": 2,
+              "exclusions": {
+                "disputed": 0,
+                "missed": 0,
+                "missing_decision": 0,
+                "missing_reason": 0,
+                "outstanding": 0,
+                "partial": 0,
+                "pending": 2,
+                "unavailable": 0
+              },
+              "expected": 4,
+              "mean": null,
+              "missing": 0,
+              "submitted": 4
+            }
+          }
+        },
+        "practice": {
+          "changed": 3,
+          "expected": 8,
+          "final": 8,
+          "final_confidence": 3.5,
+          "final_correct": 7,
+          "first": 8,
+          "first_confidence": 2.5,
+          "first_correct": 4,
+          "kept": 4,
+          "pending": 0,
+          "revised": 4
+        },
+        "stages": {
+          "baseline": {
+            "assigned": 4,
+            "bounds": [
+              0.0,
+              3.0
+            ],
+            "complete": 0,
+            "correct": 3,
+            "decisions": 7,
+            "excluded": 4,
+            "exclusions": {
+              "disputed": 0,
+              "missed": 0,
+              "missing_decision": 1,
+              "missing_reason": 0,
+              "outstanding": 0,
+              "partial": 0,
+              "pending": 3,
+              "unavailable": 0
+            },
+            "expected": 8,
+            "mean": null,
+            "missing": 1,
+            "submitted": 8
+          },
+          "delayed": {
+            "assigned": 4,
+            "bounds": [
+              1.125,
+              2.625
+            ],
+            "complete": 2,
+            "correct": 4,
+            "decisions": 5,
+            "excluded": 2,
+            "exclusions": {
+              "disputed": 0,
+              "missed": 1,
+              "missing_decision": 0,
+              "missing_reason": 0,
+              "outstanding": 0,
+              "partial": 1,
+              "pending": 0,
+              "unavailable": 0
+            },
+            "expected": 8,
+            "mean": 2.25,
+            "missing": 3,
+            "submitted": 5
+          },
+          "immediate": {
+            "assigned": 4,
+            "bounds": [
+              0.0,
+              3.0
+            ],
+            "complete": 0,
+            "correct": 4,
+            "decisions": 8,
+            "excluded": 4,
+            "exclusions": {
+              "disputed": 0,
+              "missed": 0,
+              "missing_decision": 0,
+              "missing_reason": 0,
+              "outstanding": 0,
+              "partial": 0,
+              "pending": 4,
+              "unavailable": 0
+            },
+            "expected": 8,
+            "mean": null,
+            "missing": 0,
+            "submitted": 8
+          },
+          "retention": {
+            "assigned": 4,
+            "bounds": [
+              0.0,
+              3.0
+            ],
+            "complete": 0,
+            "correct": 2,
+            "decisions": 4,
+            "excluded": 4,
+            "exclusions": {
+              "disputed": 0,
+              "missed": 0,
+              "missing_decision": 0,
+              "missing_reason": 0,
+              "outstanding": 2,
+              "partial": 0,
+              "pending": 2,
+              "unavailable": 0
+            },
+            "expected": 8,
+            "mean": null,
+            "missing": 4,
+            "submitted": 4
+          }
+        }
+      }
+    },
+    "assigned": 8,
+    "delayed": {
+      "assigned": 8,
+      "bounds": [
+        1.0,
+        2.5
+      ],
+      "complete": 4,
+      "correct": 10,
+      "decisions": 13,
+      "excluded": 4,
+      "exclusions": {
+        "disputed": 1,
+        "missed": 1,
+        "missing_decision": 0,
+        "missing_reason": 0,
+        "outstanding": 0,
+        "partial": 1,
+        "pending": 0,
+        "unavailable": 1
+      },
+      "expected": 16,
+      "mean": 2.0,
+      "missing": 3,
+      "submitted": 13
+    },
+    "difference": 0.5,
+    "responses": 57
+  }
+}

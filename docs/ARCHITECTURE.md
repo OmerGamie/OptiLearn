@@ -46,11 +46,11 @@ A trace view checks the three selectable inputs before labelling the view. The f
 
 The developer runs [the separate build and CLI](BENCHMARKS.md). Only this CLI can launch the fixed optimised driver through the bounded process helper. It checks separate storage and native agreement before timing. The driver accepts only A and performs its own full-size preflight. Output is JSON on the CLI, independent of practice sessions.
 
-The [web route](../optilearn/web.py) selects the reviewed capture only for a completed A after native agreement and equal outputs on every selectable example. The [debrief](../optilearn/templates/benchmark.html) renders the sample and a native HTML disclosure. There is no public report route, compiler invocation or timing request. The capture and source digests keep the hand-written interpretation tied to one reviewed run. The B trace and summary explain the block. No performance data enters SQLite.
+The [web route](../optilearn/web.py) selects the reviewed capture only for a completed A after native agreement and equal outputs on every selectable example. The [debrief](../optilearn/templates/benchmark.html) renders the sample and a native HTML disclosure. There is no public benchmark report route, compiler invocation or timing request. The capture and source digests keep the hand-written interpretation tied to one reviewed run. The B trace and summary explain the block. No performance data enters SQLite.
 
 ## Assessment material
 
-The [bank](../optilearn/assessment.py) exposes immutable, explicitly named learner fields and unordered form membership. Only checked-in [item listings](../optilearn/items/) supply the C text. The [key and scorer](../optilearn/rubric.py) are separate. Only the synthetic assessment workflow uses these modules in the server. No assessment item, score, explanation or assessment state enters the free-practice database. Anyone who has the repository can see lecturer material.
+The [bank](../optilearn/assessment.py) exposes immutable, explicitly named learner fields and unordered form membership. Only checked-in [item listings](../optilearn/items/) supply the C text. The [key and scorer](../optilearn/rubric.py) are separate. The synthetic assessment workflow uses the key. The synthetic report checks form membership and carries supplied decision points. No assessment item, score, explanation or assessment state enters the free-practice database. Anyone who has the repository can see lecturer material.
 
 The test-only [C harness](../tests/assessment_runner.c) includes those exact listings and makes a fresh copy of storage for each call. The [Python checks](../tests/test_assessment_native.py) determine which cells follow the source write mathematically and compare both final arrays via the same bounded process helper as practice. No assessment trace or timing is generated. See [reproduction](TESTING.md#assessment-bank) and [scoring boundaries](RUBRIC.md).
 
@@ -68,3 +68,9 @@ A separate cookie and [SQLite store](../optilearn/study_store.py) identify a loc
 The assessment template receives one public item and minimal current progress. The practice template, guide, tutor, traces, timing data and model are absent from assessment pages. The browser submits each answer once and reloads the server-owned step. An older step receives 409 and a reload path. Active runs redirect the home page and deny free-practice submissions and downloads in that cookie context. An already open page, another browser or local source access remains outside the protocol boundary.
 
 The [review CLI](../optilearn/review.py) has no web route. See [storage](DATA.md#synthetic-dry-run) and [protocol](RESEARCH.md).
+
+## Lecturer report
+
+The [report](../optilearn/report.py) consumes coded cases. The same function produces server-rendered tables, JSON summaries and command-line results. It checks version membership against the assessment forms and shares final-mark reconciliation with blinded scoring. Decision points are inputs. The report never evaluates text.
+
+Both `GET /report` and `GET /report/example.json` reject active runs. Their only input is a fixed [example](../optilearn/report_examples.py) name. No browser route reads cohort results. The server checks the current synthetic session for the access guard. The [offline analysis command](../optilearn/analysis.py) can instead read a specified synthetic database in one read-only SQLite transaction. It emits aggregates only. No report table, migration, upload, background job or third-party service is required.

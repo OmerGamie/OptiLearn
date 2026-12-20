@@ -86,12 +86,16 @@ def reviewed_score(db, code: str):
     row = db.execute("SELECT * FROM responses WHERE code=?", (code,)).fetchone()
     if not row:
         raise ValueError("Unknown response")
-    marks = _marks(db, code)
+    final = final_marks(_marks(db, code))
+    return score(row["task"], row["decision"], has_reason=bool(row["has_reason"]),
+                 dependency=final[0], justification=final[1])
+
+
+def final_marks(marks):
     final = marks.get("consensus", (None, None))
     if "consensus" not in marks and {"one", "two"} <= marks.keys():
         final = tuple(a if a == b else None for a, b in zip(marks["one"], marks["two"], strict=True))
-    return score(row["task"], row["decision"], has_reason=bool(row["has_reason"]),
-                 dependency=final[0], justification=final[1])
+    return final
 
 
 def main():
