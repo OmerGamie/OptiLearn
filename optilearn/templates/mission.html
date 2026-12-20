@@ -23,6 +23,7 @@
     </div>
   </header>
 
+  {% if simulation %}{% include "simulation_status.html" %}{% endif %}
   {% include "lab.html" %}
 
   <dialog aria-labelledby="guide-title">
@@ -66,9 +67,10 @@
         <button id="erase">Delete permanently</button>
       </div>
     </section>
-    <p role="status" id="data-status"></p>
+    <p role="status" aria-atomic="true" id="data-status"></p>
+    <a id="data-reload" href="/" hidden>Reload practice data</a>
   </dialog>
-  <footer class="wrap"><a href="/simulation">Synthetic study dry run</a> · <a href="/report">Synthetic lecturer report</a></footer>
+  <footer class="wrap"><a href="/simulation">Synthetic study dry run</a> <a href="/report">Synthetic lecturer report</a></footer>
   {% endif %}
 </body>
 </html>

@@ -14,7 +14,7 @@ from test_mission import ROOT, browser, check_width, origin, page
 pytestmark = pytest.mark.browser
 
 
-def walk(page, width, height, *, keyboard=False, capture=False):
+def walk(page, width, height, *, keyboard=False, capture=False, inspect=None):
     page.set_viewport_size(dict(width=width, height=height))
     loc = page.locator
     press = page.keyboard.press
@@ -69,6 +69,8 @@ def walk(page, width, height, *, keyboard=False, capture=False):
             for secret in ("#engine", "#benchmark", "#tutor-prompt", ".trace", "#guide-open", ".history"):
                 expect(loc(secret)).to_have_count(0)
             check_width(page)
+            if inspect and index == 1:
+                inspect(phase)
             if index == 1 and (phase, width) in (("baseline", 1440), ("delayed", 390)):
                 shot(phase)
             hit("[name=decision][value=Safe]", radio=True)
@@ -77,6 +79,8 @@ def walk(page, width, height, *, keyboard=False, capture=False):
 
     page.goto("/simulation")
     expect(loc("#start")).to_be_visible()
+    if inspect:
+        inspect("welcome")
     hit("[name=review]", radio=True)
     hit("#start button", navigate=True)
     assess("baseline")
@@ -133,6 +137,8 @@ def walk(page, width, height, *, keyboard=False, capture=False):
     hit("[data-control=day20]", navigate=True)
     expect(loc("h1")).to_have_text("Day 20 of 21")
     expect(loc("[data-control=follow]")).to_have_count(0)
+    if inspect:
+        inspect("clock")
     if width == 1024:
         shot("clock")
     page.reload()

@@ -96,7 +96,7 @@
         <div class="columns">
         {% for arm,label in arms.items() %}
           <table>
-            <caption>{{ label }} · Complete / assigned</caption>
+            <caption>{{ label }} · Transfer pairs complete / assigned</caption>
             <thead><tr><th scope="col">Occasion</th><th scope="col">Form X</th><th scope="col">Form Y</th></tr></thead>
             <tbody>{% for stage,forms in report.arms[arm].forms.items() %}
               <tr><th scope="row">{{ stage|capitalize }}</th>{% for s in forms.values() %}<td>{{ s.complete }} / {{ s.assigned }}</td>{% endfor %}</tr>
@@ -123,7 +123,7 @@
         {% endfor %}
         </tbody>
       </table>
-      <p>Confidence is the mean self-rating from 1 to 5 over the corresponding answered choices. Keeping preserves the choice and confidence. A revision can leave the decision unchanged.</p>
+      <p>Confidence is the mean self-rating on a scale from 1 to 5 for the choices answered at each step. Keeping preserves the choice and confidence. A revision can leave the decision unchanged.</p>
     </section>
     <section class="panel">
       <h2>Reviewer agreement</h2>

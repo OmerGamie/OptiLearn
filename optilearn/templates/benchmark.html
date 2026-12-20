@@ -4,18 +4,40 @@
     {{ sample.captured_utc[:10] }} · {{ sample.os }} {{ sample.architecture }}<br>
     {{ sample.build.compiler.split(' (')[0] }} · <code>-O2</code></p>
   <p>Each batch ran the loop {{ "{:,}".format(sample.calls_per_batch) }} times on {{ "{:,}".format(sample.readings) }} readings with a separate factor of 2.</p>
+  {% set series = [("Original", stats.original_ns), ("Proposed", stats.candidate_ns)] %}
+  {# Round outwards to tenths of a millisecond on one shared axis. #}
+  {% set low = ([stats.original_ns.q1, stats.candidate_ns.q1]|min // 100000)|int %}
+  {% set high = ([stats.original_ns.q3, stats.candidate_ns.q3]|max / 100000)|round(0, "ceil")|int %}
+  {% macro x(ns) %}{{ "%.3f"|format(100 * (ns / 100000 - low) / (high - low)) }}%{% endmacro %}
+  <figure class="timings">
+    <figcaption>Time per batch · milliseconds</figcaption>
+    <div aria-hidden="true">
+      {% for name, timing in series %}
+      <div class="interval">
+        <span>{{ name }}</span>
+        <svg width="100%" height="26">
+          <line class="rail" x1="0" x2="100%" y1="13" y2="13"/>
+          <line class="spread" x1="{{ x(timing.q1) }}" x2="{{ x(timing.q3) }}" y1="13" y2="13"/>
+          <line class="median" x1="{{ x(timing.median) }}" x2="{{ x(timing.median) }}" y1="2" y2="24"/>
+        </svg>
+      </div>
+      {% endfor %}
+      <div class="scale"><span>{{ low / 10 }}</span><span>{{ (low+high) / 20 }}</span><span>{{ high / 10 }}</span></div>
+    </div>
+    <p>The bands show the middle 50% of times. The vertical marks show the medians.</p>
+  </figure>
   <table>
     <caption>{{ sample.pair_count }} pairs · milliseconds per batch</caption>
     <thead><tr><th scope="col">Loop</th><th scope="col">Median</th><th scope="col">IQR</th></tr></thead>
     <tbody>
-    {% for name, timing in [("Original", stats.original_ns), ("Proposed", stats.candidate_ns)] %}
-      <tr><th scope="row">{{ name }}</th><td>{{ "%.4f"|format(timing.median / 1000000) }}</td><td>{{ "%.4f"|format(timing.iqr / 1000000) }}</td></tr>
+    {% for name, timing in series %}
+      <tr><th scope="row">{{ name }}<span class="visually-hidden"> · middle half from {{ "%.4f"|format(timing.q1 / 1000000) }} to {{ "%.4f"|format(timing.q3 / 1000000) }} milliseconds</span></th><td>{{ "%.4f"|format(timing.median / 1000000) }}</td><td>{{ "%.4f"|format(timing.iqr / 1000000) }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
-  <p>Median ratio (original ÷ proposed) <b>{{ "%.3f"|format(stats.original_over_candidate) }}</b>.
+  <p>Ratio of medians (original ÷ proposed) <b>{{ "%.5f"|format(stats.original_over_candidate) }}</b>.
     Above 1 favours the proposal.</p>
-  <p class="caution"><b>{{ stats.flags|join(' · ') }}.</b> The gap is smaller than the spread of the middle half of either set (IQR). This run gives no clear winner.</p>
+  <p class="caution"><b>{{ stats.flags|join(' · ') }}.</b> The gap between medians is smaller than either interquartile range (IQR). This run establishes no speedup.</p>
   <details>
     <summary>Compiler evidence {{ icon("down") }}</summary>
     <p>Both checksums matched in every pair. The trace uses smaller inputs.</p>

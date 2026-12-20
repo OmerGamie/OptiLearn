@@ -9,7 +9,7 @@ a { color: var(--action); font-weight: 600; display: inline-flex; align-items: c
 nav { gap: 4px; }
 nav a { padding-inline: 14px; text-decoration: none; border-radius: 10px; }
 nav a:hover { text-decoration: underline; }
-[aria-current] { background: var(--action); color: white; }
+[aria-current] { background: var(--action); color: white; text-decoration: underline; }
 .panel { margin-bottom: 18px; padding: var(--pad); }
 .panel p, .note { font-size: .96rem; max-width: 79ch; }
 .panel .label { font-size: .76rem; margin-bottom: 4px; }
@@ -59,4 +59,9 @@ details[open] summary::before { transform: rotate(45deg); }
   .panel { padding-inline: 10px; }
   th, td { padding-inline: 2px; }
   #agreement { font-size: .83rem; }
+}
+tbody tr:hover { background: var(--highlight); }
+@media (max-width: 660px) {
+  #agreement td:nth-child(3) { padding-inline: 8px; }
+  .columns th[scope="row"] { width: 46%; }
 }

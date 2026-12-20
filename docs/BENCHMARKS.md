@@ -41,6 +41,8 @@ Flag a run as noisy when the IQR exceeds 10% of the median for either time serie
 | Original | 3.4255 | 3.5185 | 3.8165 | 0.3910 |
 | Candidate | 3.4375 | 3.5860 | 3.8595 | 0.4220 |
 
+The [captured plot](evidence/p51-debrief-1024.png) shows each loop’s first to third quartile on a common 3.4–3.9 ms scale. The vertical line marks the median. Read horizontal positions as times on this scale. The table provides medians and IQR widths, with the quartile endpoints in its accessible row labels. The plot appears only for checked A with a verified capture.
+
 The headline ratio was **0.98118**. The median paired ratio was 0.99233 with quartiles 0.95594 and 1.02130. The 0.0675 ms difference between medians was smaller than either IQR. Both time series crossed the noise threshold. This run establishes neither a reliable ranking nor equal performance.
 
 ### What the compiler emitted

@@ -5,8 +5,8 @@
   {% endif %}
   <div class="brief">
     <div>
-      <p class="eyebrow">{{ "Practice complete" if attempt.reflected else "Pair review" if results else "Mission " ~ mission.letter ~ " · " ~ ("2" if mission.shared else "1") ~ " of 2" }} <span>Loop-invariant code motion</span></p>
-      <h1 id="objective" tabindex="-1">{{ "Decision summary" if results else "Sensor calibration" }}</h1>
+      <p class="eyebrow" id="mission-step">{{ "Practice complete" if attempt.reflected else "Pair review" if results else "Mission " ~ mission.letter ~ " · " ~ ("2" if mission.shared else "1") ~ " of 2" }} <span>Loop-invariant code motion</span></p>
+      <h1 id="objective" tabindex="-1" aria-describedby="mission-step">{{ "Decision summary" if results else "Sensor calibration" }}</h1>
       {% if results %}
       <p>Same code, different storage. Which write can change a later read?</p>
       {% elif mission.shared %}

@@ -136,3 +136,22 @@ The first comparison regenerates the fictional rows. The second validates and re
 Open [the report](http://127.0.0.1:8003/report) on a running server outside an active rehearsal. Tab through the cohort links, download and disclosures. Check both tables inside the form breakdown, empty means and keyboard focus. Download each JSON and compare its summary against the tables. An active simulation should return HTTP 403 on both report routes.
 
 For a separate offline aggregate of an existing, synthetic-only rehearsal file use `.venv/bin/python -m optilearn.analysis --study data/synthetic-study.sqlite3`. Keep the output private. This optional command requires the version 1 study schema. Tests use disposable databases. The browser has no access to local aggregate results.
+
+## Design and accessibility
+
+Run the [journey and recovery tests](../tests/test_accessibility.py) with Playwright installed. They use a temporary database and a real loopback server. The three journeys intercept requests and reject destinations outside the local origin. Exercise both missions, the report, empty data, all eight unaided items and the simulated clock. Other tests examine the accessibility tree, forced colours, a missing module, denied saves, a lost reply, long input and the numerical alternative to the timing plot.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_accessibility.py
+```
+
+For the additional automated scan, install the checker once under ignored build storage. The app and normal suite need no npm installation. The browser loads the local script before each navigation. This command also saves full-page captures under `build/p51-after/`.
+
+```sh
+npm install --prefix build/p51-audit --no-save --ignore-scripts --no-audit --no-fund axe-core@4.10.3
+OPTILEARN_AXE=build/p51-audit/node_modules/axe-core/axe.min.js OPTILEARN_CAPTURE=p51 .venv/bin/python -m pytest -q tests/test_accessibility.py -k local_journey
+```
+
+For manual inspection start the [local lab](../README.md#run-locally). Check 1440×900, 1024×768 and 390×844, then use a real 200% browser zoom at 1440×900. Enable reduced motion. Tab through the pointer guide, memory view, prediction and revision. Use arrow keys for radio groups, Enter for actions and Escape for dialogues. Inspect the checked A quartiles, first different B write and final rule. Check the same pages without native builds. In a disposable synthetic session visit the report before starting the dry run, expand both sections, and repeat with the empty example. Rehearse both visits by keyboard. Check that saving, recovery and the active step are understandable without colour.
+
+See [observations and limits](evidence/p51-checks.md). Browser accessibility snapshots describe semantics. They cannot verify how a particular screen reader speaks or how a learner experiences the activity.

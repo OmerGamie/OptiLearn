@@ -1,10 +1,22 @@
 {% from "icons.html" import icon -%}
+{# Give narrow displays break points between parameters without editing the source. #}
+{% macro listing(source) -%}
+  {% for line in source.split("\n") -%}
+    {% if line.startswith("void ") -%}
+      {% set name, parameters = line.split("(", 1) -%}
+      {{ name }}({% for parameter in parameters.split(", ") %}<span class="parameter">{{ parameter }}</span>{{ ", " if not loop.last }}{% endfor %}
+    {%- else -%}
+      {{ line }}
+    {%- endif -%}
+    {{ "\n" if not loop.last }}
+  {%- endfor %}
+{%- endmacro -%}
 <!doctype html>
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Synthetic dry run · OptiLearn</title>
+  <title>{% if item %}{{ item.title }} · Task {{ position }} of 2{% elif phase == "waiting" %}Day {{ day }} of 21{% else %}{{ phase|capitalize }}{% endif %} · Synthetic dry run · OptiLearn</title>
   <link rel="icon" href="/static/mark.svg">
   <link rel="stylesheet" href="/static/lab.css">
   <link rel="stylesheet" href="/static/simulation.css">
@@ -17,6 +29,7 @@
       <span class="sim-label">{{ icon("practice") }} Synthetic dry run</span>
     </div>
   </header>
+  {% include "simulation_status.html" %}
   <main class="wrap sim" data-phase="{{ phase }}">
     {% if item %}
     <div class="sim-heading">
@@ -28,14 +41,14 @@
     <div class="exam">
       <section class="panel item">
         <h2>{{ icon("code") }} Compare the C11 functions</h2>
-        <pre tabindex="0" role="region" aria-label="C listing"><code>{{ item.listing }}</code></pre>
+        <pre tabindex="0" role="region" aria-label="C listing for {{ item.title }}"><code>{{ listing(item.listing) }}</code></pre>
         <h2>Permitted inputs</h2>
         <p>{{ item.inputs }}</p>
         <p class="storage">{{ item.storage }}</p>
       </section>
-      <form id="assessment" class="panel" autocomplete="off">
-        <h2>{{ icon("target") }} Your judgement</h2>
-        <p>{{ item.question }}</p>
+      <form id="assessment" class="panel" aria-labelledby="judgement" aria-describedby="task-question" autocomplete="off">
+        <h2 id="judgement">{{ icon("target") }} Your judgement</h2>
+        <p id="task-question">{{ item.question }}</p>
         <fieldset class="options">
           <legend>Decision</legend>
           {% for choice in item.choices %}
@@ -89,9 +102,7 @@
       {% endif %}
     </section>
     {% endif %}
-    {% if step %}{% include "simulation_controls.html" %}
-    {% else %}<p class="sim-error" role="alert" hidden>Couldn’t start. <a href="/simulation">Reload</a></p>{% endif %}
-    <noscript>Enable JavaScript and reload to continue the simulation.</noscript>
+    {% if step %}{% include "simulation_controls.html" %}{% endif %}
   </main>
 </body>
 </html>

@@ -5,9 +5,13 @@ async function send(path, body) {
   if (pending) return;
   pending = true;
   const main = document.querySelector("main");
-  const error = main.querySelector(".sim-error");
+  const error = document.querySelector(".sim-error");
+  const status = document.querySelector("#sim-status");
   error.hidden = true;
+  status.textContent = "Saving your dry run…";
+  status.focus({preventScroll: true});
   main.inert = true;
+  let stale = false;
   try {
     const response = await fetch("/simulation/" + path, {
       method: "POST",
@@ -15,11 +19,16 @@ async function send(path, body) {
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(12000),
     });
+    stale = response.status === 409;
     if (!response.ok) throw new Error();
     location.replace("/simulation");
   } catch {
     pending = false;
     main.inert = false;
+    status.textContent = "";
+    error.querySelector("span").textContent = stale
+      ? "This step has changed. Check your saved progress before continuing."
+      : "Couldn’t confirm the save. Check your connection to the local app and reload to see whether it went through.";
     error.hidden = false;
     error.querySelector("a").focus();
   }
@@ -52,3 +61,6 @@ document.addEventListener("click", event => {
 window.addEventListener("pageshow", event => {
   if (event.persisted) location.reload();
 });
+
+// Expose submission and clock controls only after their handlers are in place.
+document.documentElement.classList.add("sim-ready");

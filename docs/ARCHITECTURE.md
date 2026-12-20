@@ -74,3 +74,9 @@ The [review CLI](../optilearn/review.py) has no web route. See [storage](DATA.md
 The [report](../optilearn/report.py) consumes coded cases. The same function produces server-rendered tables, JSON summaries and command-line results. It checks version membership against the assessment forms and shares final-mark reconciliation with blinded scoring. Decision points are inputs. The report never evaluates text.
 
 Both `GET /report` and `GET /report/example.json` reject active runs. Their only input is a fixed [example](../optilearn/report_examples.py) name. No browser route reads cohort results. The server checks the current synthetic session for the access guard. The [offline analysis command](../optilearn/analysis.py) can instead read a specified synthetic database in one read-only SQLite transaction. It emits aggregates only. No report table, migration, upload, background job or third-party service is required.
+
+## Accessible interaction
+
+The [practice module](../optilearn/static/mission.js) updates the document title and focuses the heading for each saved step. The heading describes progress and the current prompt when present. Trace changes announce the active dependency and result. The full read and write sequence remains available in the trace.
+
+The [simulation module](../optilearn/static/simulation.js) exposes submission controls when their handlers are ready. A [separate status area](../optilearn/templates/simulation_status.html) stays available while the main content is inert. On an uncertain response the recovery link loads the server-owned step. The [assessment template](../optilearn/templates/simulation.html) adds parameter spans for narrow screens. It escapes the supplied code, and browser tests compare the complete text with the versioned listing.

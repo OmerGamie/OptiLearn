@@ -2,9 +2,9 @@
 
 Can a calibration loop read a number once before the loop and still give the same result for every allowed input? Compare two storage contracts using identical C code. Predict correctness and speed separately, follow a Python trace checked against native C when available and write a rule for the next loop you encounter.
 
-![Mission A with both C loops, starting memory and an unanswered prediction](docs/evidence/p32-prediction-1440.png)
+![Mission A with both C loops, starting memory and an unanswered prediction](docs/evidence/p51-prediction-1440.png)
 
-[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p41-divergence-1440.png) · [Phone results](docs/evidence/p13-results-390.png) · [Compiler evidence](docs/evidence/p22-compiler-390.png) · [Practice question](docs/evidence/p32-review-390.png) · [Privacy controls](docs/evidence/p41-privacy-390.png) · [Verification](docs/evidence/p41-checks.md)
+[Mission B](docs/evidence/p13-shared-1440.png) · [First difference](docs/evidence/p51-divergence-1440.png) · [Pair results](docs/evidence/p51-results-1024.png) · [Timing plot and assembly](docs/evidence/p51-debrief-1024.png) · [Practice question](docs/evidence/p32-review-390.png) · [Privacy at 200% zoom](docs/evidence/p51-zoom-data.png) · [Design and accessibility review](docs/evidence/p51-checks.md)
 
 ## Run locally
 
@@ -38,7 +38,7 @@ The [developer build](Makefile) links the displayed loops and a fixed driver int
 
 ## Compare speed on A
 
-After native agreement, **See debrief** shows a labelled [captured demo](docs/evidence/p22-captured-a.json) on Apple Silicon. Expand **Compiler evidence** to see how both loops can reuse a load. The 20-pair sample is noisy and gives no clear winner. B stays blocked even when a single reading matches.
+After native agreement, **See debrief** shows a labelled [captured demo](docs/evidence/p22-captured-a.json) on Apple Silicon. Expand **Compiler evidence** to see how both loops can reuse a load. The plot uses a common millisecond scale. Each band shows the middle half of the batch times, with a vertical line at the median. The table gives the medians and interquartile ranges. The 20-pair sample is noisy and gives no clear winner. B stays blocked even when a single reading matches.
 
 Run a fresh measurement from the project root with the locked Python environment, Make and `cc`. The [procedure](docs/BENCHMARKS.md) describes the fixed inputs, separate optimised build and independent checks.
 
@@ -105,7 +105,7 @@ The [curriculum map and key](docs/CURRICULUM.md) cover a baseline, familiar rete
 
 ## Three-minute standalone demo
 
-Start at [the practice lab](http://127.0.0.1:8003/) in a fresh browser session. For keyboard use, Tab moves between groups, arrows change a selection, Space selects and Enter activates buttons. The skip link jumps to the current step.
+Start at [the practice lab](http://127.0.0.1:8003/) in a fresh browser session. For keyboard use, Tab moves between groups, arrows change a selection, Space selects and Enter activates buttons. The skip link jumps to the current step. Escape closes the pointer guide or privacy dialogue. After an interrupted save, use the recovery link to check the saved step.
 
 1. **0:00–1:10 · Separate storage.** Compare the highlighted lines and use **Pointer guide** or **Text view** as needed. Predict **Safe**, choose a runtime expectation and confidence, add a brief reason and confirm. Keep the prediction. Step through the indices. Both loops give `[4, 5, 6]`. Open **See debrief**. Every write targets the array, so the separate factor stays unchanged. With native checks, open **Compiler evidence**. The original already reuses the factor on a vector path. Point out the variation before interpreting the ratio.
 2. **1:10–2:10 · Shared storage.** Select **Start Mission B**. The listing is identical. Now both pointers lead to the first cell. Predict **Unsafe**, complete the other fields and keep, or try a revision. Choose **One reading**. Both give `[4]` because no later read can reveal the change. Switch to **Three readings**. At **Index 0** both write 4. At **Index 1** the original reads 4 from that cell while the proposal still uses 2. The outputs are `[4, 7, 8]` and `[4, 5, 6]`. A single counterexample rules out safety.
@@ -117,7 +117,7 @@ The [paced rehearsal](tests/walkthrough.py) uses synthetic input and scheduled p
 
 Reload in the same browser session to resume a confirmed step. The local SQLite file in `data/` stores ordered practice events, choices, question details and execution references. The first reason can guide local question selection. By default, reasons and the closing rule clear on reload.
 
-Open **Privacy and exports** below the current action to download JSON or CSV, opt into saving future reasons for personal review, erase those reasons or delete the session. Reset discards both missions and switches saving off. Downloads remain under your control. Avoid entering personal information. See [retention and the data dictionary](docs/DATA.md).
+Open **Privacy and exports** below the current action to download JSON or CSV, opt into saving future reasons for personal review, erase those reasons or delete the session. Even with saving enabled, a reload hides the text from the page. Your download includes any reasons saved with permission. Reset discards both missions and switches saving off. Downloads remain under your control. Avoid entering personal information. See [retention and the data dictionary](docs/DATA.md).
 
 For a separate deterministic example, run `.venv/bin/python -m optilearn.fixtures`. [Reconstruct the synthetic pair](docs/DATA.md#reproduce-a-synthetic-pair) from the JSON under `build/synthetic/`. No browser, compiler or practice data is needed.
 

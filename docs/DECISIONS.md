@@ -95,3 +95,12 @@
 | Make a report reproducible without exposing rehearsal records | Serve a live cohort or generate fixed examples | Four deterministic examples drive HTML and JSON. A separate offline command can read local synthetic aggregates. The web report intentionally never updates from saved sessions. |
 | Show attrition without double counting | Count every gap or assign one primary exclusion | Use ordered reasons for each incomplete learner. Preserve individual gaps in fictional rows. Show extreme bounds alongside complete-case results. |
 | Preserve scoring and agreement | Use consensus throughout or retain paired originals | Share the final-mark rule with offline scoring. Use originals for agreement, including unresolved differences. Very small or constant samples limit interpretation. |
+
+## 20 December 2026 · P5.1
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Show timing variability in a narrow debrief | Median bars or quartile intervals | Draw the middle half of each sample and its median on a common labelled time scale. Retain an accessible table. Equal-looking intervals cannot establish equivalence. |
+| Keep C readable on phones | Shrink all code or control breaks | Insert visual breaks between function parameters on narrow displays. Keep source text and indentation intact. Code regions remain keyboard scrollable at smaller widths. |
+| Keep progress and recovery available while saving | Disable the whole page or separate status from the busy form | Move focus to a visible status outside the inert controls. Provide a recovery link after an uncertain save. Confirm state by reloading before repeating an assessment. |
+| Recheck accessibility offline | Ship an audit dependency or run a separate checker | Browser tests exercise semantics and block external traffic. The optional pinned axe script runs only in the test browser. Real assistive technology and user testing remain separate. |
