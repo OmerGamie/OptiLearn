@@ -81,7 +81,7 @@ There is no human research collection. The lecturer report uses separate synthet
 
 ## Synthetic dry run
 
-The separate [protocol](RESEARCH.md) accepts only rehearsals. Use invented text. The unchecked permission at start applies only to saving synthetic assessment explanations for offline blinded marking. No personal export permission is used. Practice reasons and the closing rule always stay transient in this workflow. Optional assessment text is trimmed, limited to 500 characters and stored only when permission is enabled. Blank reasoning is missing. Supplied text without retention leaves a presence flag and unavailable human marks.
+The separate [protocol](RESEARCH.md) is for synthetic rehearsals only. The form requires confirmation but cannot determine whether text is invented. Use invented text. The unchecked permission at start applies only to saving synthetic assessment explanations for offline blinded marking. No personal export permission is used. Practice reasons and the closing rule always stay transient in this workflow. Optional assessment text is trimmed, limited to 500 characters and stored only when permission is enabled. Blank reasoning is missing. Supplied text without retention leaves a presence flag and unavailable human marks.
 
 The HTTP-only SameSite Strict session cookie `optilearn_synthetic` is independent of the practice cookie. Its value is excluded from packets. The local file `data/synthetic-study.sqlite3` has its own schema version 1. Free-practice schema 2 and event format 1 remain unchanged. No synthetic study records enter practice exports or the deterministic example files.
 
@@ -91,6 +91,8 @@ The HTTP-only SameSite Strict session cookie `optilearn_synthetic` is independen
 | `steps` | Participant UUID, increasing sequence, random event UUID, ordered UTC recording time, action, attempt or step UUID and versioned synthetic details. These include condition, phase, form, simulated day and applicable task, decision context, selector and execution references. Clock events record the next simulated day separately. |
 | `responses` | Assessment event UUID as random response code, version, decision or null, automatic decision point or null, reason presence and separately permitted explanation. No grades from stored runs reach the browser. |
 | `ratings` | Response code and immutable original marks per reviewer, with a separate optional resolution row. Each supplied dependency and justification value must be an integer 0 or 1. Absence of a row gives no rating. |
+
+The [study writer](../optilearn/study_store.py) records the phase and form **before** each transition. For transfers the form names are `transfer-x` and `transfer-y`. Follow the persisted allocation rather than inferring order from the catalogue. A prediction event in practice stores the assigned selector version, question ID, bank and optional model metadata. A fallback does not change the condition. An assessment `answer` event joins to exactly one response by `steps.event_id = responses.code`. The same code joins the optional ratings and identifies the explanation in each [offline packet](../optilearn/review.py). Keep this link private. The packets omit the selected decision, stored point and assignment.
 
 The database persists until explicitly cleared. Under **Dry run data**, revoking permission removes all saved assessment prose and ratings for the run and prevents future retention. Original choices, presence flags, assignment and progress remain. Withdrawal deletes the run and cascades to steps, responses and ratings. A fresh start gets a fresh slot. A deletion does not remove files already exported. Store review packets under ignored local paths and delete them after use. The program never sends them to other people.
 
@@ -107,5 +109,19 @@ The [example JSON](evidence/p43-synthetic-mixed.json) uses schema version 1, mod
 | `responses` | Stage, task version, decision point or null, reason availability and binary marks by role in dependency then justification order. An absent role supplied no marks. |
 | `summary` | Counts, complete-pair means, exclusions and extreme bounds by arm, stage and transfer form. Includes delayed difference, practice summaries and paired reviewer statistics. Undefined means or statistics are null. |
 | `source` | For the optional offline database command only, `local-study` replaces the example name and the output omits cases. |
+
+### From a stored response to the report
+
+The [analysis reader](../optilearn/analysis.py) uses `has_reason` and whether the explanation column is null. A missing decision is always null, even with scorable reasoning. A supplied wrong decision or Unsure gives 0. A correct decision gives 1. A participant can finish the visit and still lack a score.
+
+| Evidence at analysis time | Report field or exclusion | Treatment |
+| --- | --- | --- |
+| No explanation supplied | `reason=missing`, `missing_reason` | Neither reasoning criterion is scored. |
+| Supplied but declined or revoked retention | `reason=unavailable`, `unavailable` | Presence survives. No prose or ratings remain in the store. |
+| Available, fewer than two original reviews | `reason=available`, `pending` | No final human marks. A single review never counts towards agreement. |
+| Both reviews, unresolved difference | `disputed` | Preserve agreed criteria and exclude the incomplete score. |
+| Both reviews agree or a valid consensus resolves differences | Two final binary marks | Add the decision if present. Use originals only for agreement. |
+
+Exclusion codes describe the first applicable problem across a pair. A missed visit, outstanding work, partial pair or missing decision takes precedence over the reasoning states above. [Full ordering and worked rows](RESEARCH.md#reading-the-synthetic-report) distinguish these counts from individual field availability. In a synthetic example `available` represents a fictional status. No explanation can be retrieved from the downloaded report. Its rows are independent of the event fixture `pair-v1.json`.
 
 The offline command reads one snapshot of a synthetic database. It uses explanation presence only. A new snapshot reflects revocation and withdrawal. Small aggregates can still disclose individual patterns. Keep any such output local under ignored storage, discard after inspection and regenerate after permission changes. No deletion can recall prior copies. Only the deterministic fictional examples belong in evidence. Human research would require a separate disclosure review.

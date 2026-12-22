@@ -4,11 +4,11 @@
 
 ## Curriculum map
 
-After comparing two versions of a loop, a learner should be able to do the following.
+These are intended performances under the [proposed design](RESEARCH.md#what-the-literature-supports). The practice pair elicits a decision and reason before feedback. Only the unaided items contribute to the assessment scores.
 
 | Objective | Practice evidence | Unaided items | Evidence to look for |
 | --- | --- | --- | --- |
-| Decide whether caching preserves every result under a specific contract | Predict separately on `sensor-a-v1` and `sensor-b-v1` with identical source | Both points items before practice, both samples items for familiar retention, then the two items on each transfer form | Decision point for the correct choice on each task. Inspect both directions of error. |
+| Decide whether caching preserves every result under a specific contract | Predict separately on `sensor-a-v1` and `sensor-b-v1` with identical source | Both points items before practice, one transfer form immediately afterwards, the other at follow-up, then both familiar samples items | Decision point for the correct choice on each task. Inspect both directions of error. |
 | Distinguish a stable address from a stable value | Follow the first write through `out` and next read through `factor` on B, compare with A | `points-37-v1` and `points-62-v1`, then `samples-54-v1` and `samples-18-v1` | Dependency point for locating the repeated read and the possible intervening store or excluding it by the contract |
 | Reason about time order even when the source is inside the array | Step through B with one reading, then three. Identify when the changed value can be observed. | X pairs `frames-v1` with `prices-v1`. Y pairs `levels-v1` with `bins-v1`. | Dependency point for distinguishing a source written first from one written last, including a descending traversal |
 | Prove safety or refute it with one permitted input | Explain A's invariant, inspect B's first difference, write a reusable rule | All eight, particularly the two safe overlapping cases and their unsafe counterparts | Justification point for an all-input argument or a specific differing result consistent with the code |
@@ -33,6 +33,12 @@ Every item gives a setting, inputs, pointer relationship and the compiled C11 so
 - **Transfer X and Y** use unseen settings and four new listings. Both forms contain one forward and one descending traversal, one early and one late source write, the same arithmetic and the same response demand. X uses a final array cell with zero-based `while` loops. Y uses the first cell and one-based `for` counters. The direction associated with safety changes between forms. Rejecting all overlaps fails on both forms.
 
 Membership is unordered. The [synthetic rehearsal](RESEARCH.md) counterbalances X then Y against Y then X at immediate and simulated 21-day follow-up, with both within-form orders across conditions. Do not present catalogue order, disclose the balance or give hints, execution feedback or solutions during unaided assessment. Keep transfer unseen until its assigned occasion. Structural matching alone cannot establish equal difficulty.
+
+## What counts as transfer
+
+The [schedule](../optilearn/study.py) serves baseline, practice, immediate X or Y, the other form on simulated day 21, then familiar retention. For each transfer form the repeated read can alias a destination even in the safe item. A learner who rejects every overlap misses the case where the source is written last. Conversely, traversal direction alone gives the wrong rule on the other form. The [rubric](RUBRIC.md) therefore asks for the relevant store and a reason as well as a choice.
+
+“Unseen” means the assigned version has not been served earlier in that run. The same operation and response prompts recur. A baseline could prime attention to storage, and the immediate test could itself provide practice. This design cannot measure general programming ability, isolate testing effects or establish equal difficulty. Familiar retention comes last to avoid giving a familiar cue immediately before the primary tasks.
 
 ## Lecturer key and worked checks
 

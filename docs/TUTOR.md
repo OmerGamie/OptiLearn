@@ -36,7 +36,7 @@ The common `select` interface checks the mode, task ID and stage before reading 
 3. Look for a pointer or address term with stability language, an example term with agreement language, reduced work with speed language, or explicit guessing. For instance, “The pointer stays the same” selects `cell-v1` on either mission. See [the exact word sets and priority](../optilearn/tutor.py).
 4. Only a single matching topic selects a targeted question. Zero or multiple matches, unavailable topics, drafts and selector failures use the neutral fallback. No learner string becomes a question.
 
-These matches describe words in a reason. They cannot establish what a learner believes. A careful explanation can contain the same words as a misconception. A synonym, implicit contradiction, unfamiliar language or negation can be missed. A brief guess may be too short to trigger the evidence question. Instruction detection is incomplete by design. The fixed wording boundary keeps a missed instruction from generating a custom reply. No probability, accuracy or effect on learning is established.
+These matches describe words in a reason. They cannot establish what a learner believes. A careful explanation can contain the same words as a misconception. A synonym, implicit contradiction, unfamiliar language or negation can be missed. A brief guess may be too short to trigger the evidence question. Instruction detection is incomplete by design. The fixed wording boundary keeps a missed instruction from generating a custom reply. The rules emit no probability. Their [synthetic topic matches](#paired-evaluation) cannot establish accuracy on student text or an effect on learning.
 
 ## Access, persistence and scoring
 
@@ -68,7 +68,7 @@ After the [locked setup](../README.md#run-locally), train from the repository ro
 OPTILEARN_TUTOR=local .venv/bin/python -m uvicorn optilearn.web:app --host 127.0.0.1 --port 8003
 ```
 
-The [training command](../optilearn/train_tutor.py) (`train-v1`) emits a JSON evaluation to standard output and writes the model to the ignored `build/tutor-v1.json`. The server loads the file once at startup. Restart after rebuilding. A fresh prediction with “The pointer stays the same” should produce [a question about writes](evidence/p33-review-1440.png). “It depends” should produce [a general question](evidence/p33-uncertain-390.png). Existing reviews keep their saved selection.
+The [training command](../optilearn/train_tutor.py) (`train-v1`) emits a JSON evaluation to standard output and writes the model to the ignored `build/tutor-v1.json`. The free-practice selector loads the file at startup when configured as local. The synthetic study store independently attempts to load it for the targeted condition. Restart after rebuilding. A fresh prediction with “The pointer stays the same” should produce [a question about writes](evidence/p33-review-1440.png). “It depends” should produce [a general question](evidence/p33-uncertain-390.png). Existing reviews keep their saved selection.
 
 ### Data and split
 
@@ -88,11 +88,13 @@ The [English corpus](../optilearn/tutor_corpus_v1.tsv) is synthetic and authored
 
 1. Case-fold, extract ASCII words and remove a fixed [stop list](../optilearn/local_tutor.py). Fit the vocabulary and document frequencies exclusively on the training partition. Weight each word by its count times `1 + ln((N + 1)/(df + 1))`, then normalise the vector to unit Euclidean length. Unseen words have no weight.
 2. Start four weight rows at zero with no intercept. Minimise mean softmax cross-entropy plus `0.002 × sum(weights²) / 2` by 240 full-batch gradient steps of size 1. Round IDF and weights to eight decimal places in sorted JSON. The loader accepts only the pinned build digest. It never executes a serialised object. A new model requires a new version and review of its evidence.
-3. At practice review, process just the first reason. Use the highest softmax score as model confidence. Require at least two distinct known terms, a score of at least 0.50 and a lead of at least 0.15 over the runner-up. These fixed thresholds were set before the held-out run. The score is uncalibrated and says nothing about correctness or the learner's self-rated confidence.
+3. At practice review, process just the first reason. Use the highest softmax score as model confidence. Require at least two distinct known terms, a score of at least 0.50 and a lead of at least 0.15 over the runner-up. The [P3.3 checks](evidence/p33-checks.md) document that these thresholds were fixed before the held-out run. The score is uncalibrated and says nothing about correctness or the learner's self-rated confidence.
 4. Use `reflect-v1` for insufficient support, low confidence, recognised instruction cues, invalid input, missing or changed builds, ineligible topics or failed inference. Empty learner submissions remain blocked in practice. Instruction filtering can miss disguised commands. Even then, the selector has no path to generate prose, set a grade or reveal an answer key. Eligibility checks run before any inference or fallback.
 5. The lab labels the experimental selector and synthetic training [before commitment](evidence/p33-prediction-1440.png) and explains its limitations or fallback at review. The selected ID and [limited metadata](DATA.md) survive reload together. The review heading includes the notice in its accessible description.
 
 ### Paired evaluation
+
+This is an offline topic-selection check. The [proposed study](RESEARCH.md#question-and-comparison) compares assignment to the local policy with fixed `revisit-v1`. The offline comparator here is `rules-v1`, the free-practice default. A neutral `reflect-v1` in the targeted arm leaves assignment unchanged. Neither the report fixtures nor the training corpus contain observed study outcomes.
 
 Both policies received the same 32 reserved texts through the practice selector interface. The common sensor context is used only for permission. Each predicted label comes from the question actually selected. The four-class macro F1 averages `2TP / (2TP + FP + FN)` across topics. A neutral response adds a false negative to its true class. Coverage is the fraction receiving a targeted question. [Full results](evidence/p33-evaluation.json) include every synthetic example ID, question ID and build identifiers.
 
@@ -100,6 +102,8 @@ Both policies received the same 32 reserved texts through the practice selector 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Experimental model | 19 | 1 | 12/32 (37.5%) | 20/32 (62.5%) | 0.700 |
 | `rules-v1` | 9 | 0 | 23/32 (71.875%) | 9/32 (28.125%) | 0.422 |
+
+For example, the model selected the pointer topic correctly seven times, missed it once and never assigned it to a different topic’s text. Its pointer F1 is 14/15. Averaging 14/15, 8/12, 12/15 and 4/10 gives 0.700. The [test](../tests/test_local_tutor.py) checks the underlying selected IDs. Each held-out seed contributes two texts, so the 32 decisions should not be treated as 32 independent learners.
 
 The confusion matrices below use the authored topic for each row and the selected topic for each column.
 

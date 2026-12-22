@@ -1,6 +1,6 @@
 # P5.2 release checks · 20–22 December 2026
 
-Started on clean `main` at `8c84379` with P5.1 committed. All inputs for the checks were synthetic. Nothing was pushed. The [workflow](../../.github/workflows/ci.yml) has been linted locally. No GitHub Actions run was observed.
+Started on clean `main` at `8c84379` with P5.1 committed. All inputs for the checks were synthetic. During the original local checks nothing was pushed. The [workflow](../../.github/workflows/ci.yml) passed local lint. The later PR run is recorded below.
 
 ## Observed locally
 
@@ -78,6 +78,10 @@ The focused rerun passed all 72 cases.
 - `git ls-files -ci --exclude-standard` was empty. Ignore probes covered local environments, build outputs, databases, personal downloads and reviewer and marks files. Gitleaks 8.30.1 with redaction scanned ten local commits and a separate Git-visible source copy. No findings. Scanning cannot guarantee absence of secrets. No private files were uploaded.
 - `actionlint .github/workflows/ci.yml` passed locally with actionlint 1.7.12. The workflow uses commit-pinned checkout and setup-python, read-only contents permission and no persisted checkout credentials. It uploads no data.
 
+## Subsequent hosted verification
+
+[PR #4](https://github.com/OmerGamie/OptiLearn/pull/4) merged Phase 5 at `3e43611`. The [GitHub Actions run on the PR](https://github.com/OmerGamie/OptiLearn/actions/runs/51041587842) used Linux x86-64. GCC and Clang each passed 28 assessment, 49 sanitiser and 303 full-suite checks. Fallback passed 269 with 34 expected skips. These results cover the Phase 5 revision only.
+
 ## Pending
 
-Hosted GitHub Actions and Linux x86-64 remain unobserved. There was no Windows, spoken screen-reader or human usability run. No independent educator review, real retention, learning gain or human reviewer reliability is established. See the [P5.1 review](p51-checks.md) for the earlier accessibility audit.
+There was no Windows, spoken screen-reader or human usability run. No independent educator review, real retention, learning gain or human reviewer reliability is established. See the [P5.1 review](p51-checks.md) for the earlier accessibility audit.
