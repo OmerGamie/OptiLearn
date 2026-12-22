@@ -1,16 +1,45 @@
 """Independent arithmetic and read-only analysis checks on invented data."""
 
 import json
+from pathlib import Path
 import subprocess
 import sys
 
 import pytest
 
 from optilearn.analysis import document, encode, replay, study_summary
-from optilearn.report import Case, Practice, Response, agreement, summarise
+from optilearn.report import Case, Practice, Response, agreement, pair_result, summarise
 from optilearn.report_examples import REPORT_EXAMPLES, examples
 from optilearn.review import Batch, Rating, packet, submit
 from test_study import change, finish, start, store, waiting
+
+
+def test_published_score_from_rows_and_effect_of_removing_resolution():
+    """Reconstruct the worked example from the released rows, without trusting summary."""
+    source = Path(__file__).resolve().parents[1] / "docs/evidence/p43-synthetic-mixed.json"
+    data = json.loads(source.read_bytes())
+    cases = [Case.model_validate(c) for c in data["cases"]]
+    assert summarise(cases) == data["summary"]
+    assert [pair_result(c, "delayed") for c in cases] == [
+        (2, None), (2, None), (2.5, None), (1.5, None),
+        (None, "missed"), (None, "unavailable"), (None, "disputed"), (None, "partial"),
+    ]
+    third = cases[2]
+    assert (third.condition, third.immediate) == ("targeted", "transfer-y")
+    frames, prices = [r for r in third.responses if r.stage == "delayed"]
+    assert (frames.task, frames.decision_point, frames.score.total) == ("frames-v1", 1, 2)
+    assert (prices.task, prices.decision_point, prices.score.total) == ("prices-v1", 1, 3)
+    assert frames.marks == {"one": (0, 1), "two": (1, 1), "consensus": (0, 1)}
+    # A disputed dependency leaves justification intact. No single-task substitution.
+    del frames.marks["consensus"]
+    assert frames.score.dependency is None and frames.score.justification == 1
+    assert pair_result(third, "delayed") == (None, "disputed")
+    changed = summarise(cases)
+    assert changed["arms"]["targeted"]["stages"]["delayed"]["mean"] == 2
+    assert changed["agreement"] == data["summary"]["agreement"]
+    del frames.marks["two"]
+    assert frames.score.justification is None
+    assert pair_result(third, "delayed") == (None, "pending")
 
 
 def test_hand_worked_mixed():

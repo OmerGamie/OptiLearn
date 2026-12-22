@@ -97,7 +97,7 @@ See the [hand calculation and screenshots](docs/evidence/p43-checks.md) and [ana
 
 Use separate browser profiles for separate simulated learners. Work through the [baseline](docs/evidence/p42-baseline-1440.png), sensor practice and immediate tasks. Check [day 20](docs/evidence/p42-clock-1024.png), then advance the simulated clock to day 21 for [follow-up](docs/evidence/p42-delayed-390.png). No real delay, recruitment or learning gain is implied. An active run resumes in that browser. Use **Dry run data** to erase it.
 
-See the [draft protocol and blinded review commands](docs/RESEARCH.md), [data boundaries](docs/DATA.md#synthetic-dry-run) and [verification](docs/evidence/p42-checks.md).
+See the [proposed protocol and research sources](docs/RESEARCH.md), [blinded review commands](docs/RESEARCH.md#blinded-review-rehearsal) and [data boundaries](docs/DATA.md#synthetic-dry-run). To check the research package, [recover one fictional learner’s score](docs/RESEARCH.md#recover-one-delayed-score) and [recalculate the timing statistics](docs/BENCHMARKS.md#check-the-raw-pairs). The [verification record](docs/evidence/p61-checks.md) distinguishes these exercises from a study with learners.
 
 ## Lecturer materials
 

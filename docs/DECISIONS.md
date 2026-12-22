@@ -113,3 +113,12 @@
 | Reproduce the locked setup | Maintain a second pin list or export the lock with hashes | Compare the pip export byte for byte using a pinned uv release. Updating the lock requires updating the larger export too. |
 | Prevent retained copies on reopen | Trust existing SQLite settings or restore private defaults | Both stores enforce owner-only file permissions on POSIX and require rollback journalling at startup. They keep separate files, schemas and permissions for saving text. This offers no protection against backups or another process running as the same user. |
 | Measure report reflow reliably | Delay by a fixed interval or wait for page load | Wait for report navigation and stylesheet loading before measuring. The original width and focus assertions remain in force. |
+
+## 22 December 2026 · P6.1
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Attribute the research rationale accurately | Treat the literature as evidence of efficacy or explain its scope | Link each precedent to a design choice and name what the original work cannot answer here. The future hypothesis is explicit and remains untested. |
+| Interpret review evidence consistently | Treat a submitted mark as final or require two independent originals | Preserve the existing two-reviewer rule and distinguish disputed, pending and unavailable marks. Fewer fictional pairs qualify, and the worksheet shows how exclusions affect interpretation. |
+| Separate three comparisons | Collapse results into a single success measure or preserve their units | Report synthetic label selection, unaided score arithmetic and C timing separately. The offline rules comparator differs from the proposed fixed-reflection control. |
+| Check reproducibility without reading private data | Reuse saved runs or work from published synthetic rows and a local A run | Recompute from the mixed example and raw time pairs. Fresh timings stay local and no hardware-dependent ranking is required. |

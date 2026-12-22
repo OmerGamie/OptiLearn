@@ -66,6 +66,21 @@ def test_captured_report_and_assembly():
     assert sha256(assembly).hexdigest() == report["build"]["sha256"]["build/sensor.s"]
 
 
+def test_historical_worksheet_distinguishes_two_ratios():
+    # Fixed observations for this capture only. Never constrain a fresh measurement.
+    report = json.loads(benchmark.SAMPLE.read_bytes())
+    pairs = report["pairs"]
+    assert report["calls_per_batch"] == 4096
+    assert report["expected_checksum"] == 135028708
+    original = sorted(p["original_ns"] for p in pairs)
+    candidate = sorted(p["candidate_ns"] for p in pairs)
+    assert sum(original[9:11]) / 2 == 3518500
+    assert sum(candidate[9:11]) / 2 == 3586000
+    ratios = sorted(p["original_ns"] / p["candidate_ns"] for p in pairs)
+    assert round(sum(original[9:11]) / sum(candidate[9:11]), 5) == 0.98118
+    assert round(sum(ratios[9:11]) / 2, 5) == 0.99233
+
+
 def test_invalid_or_missing_capture(tmp_path, monkeypatch):
     path = tmp_path / "capture.json"
     monkeypatch.setattr(benchmark, "SAMPLE", path)

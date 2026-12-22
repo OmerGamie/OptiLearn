@@ -32,6 +32,50 @@ The headline ratio is **median(original time) / median(candidate time)**. Above 
 
 Flag a run as noisy when the IQR exceeds 10% of the median for either time series or the paired ratios. Flag short or resolution-limited batches when any duration is below 1 ms or 100 reported clock ticks. A zero duration suppresses both ratio summaries. These thresholds prompt investigation. They confer no statistical confidence and never decide test success. Examine all pairs, reduce background work and repeat independently. Keep different batch sizes separate.
 
+## Check the raw pairs
+
+First run `make benchmark` and `.venv/bin/python -m optilearn.benchmark A > build/local-a.json` as above. From the same directory, the following reads the [pinned capture](evidence/p22-captured-a.json) and your own report independently of the application’s statistics code. To check the historical numbers without C, run the snippet with only the first filename in the tuple.
+
+```sh
+.venv/bin/python - <<'PY'
+import json
+from math import isclose
+from pathlib import Path
+from statistics import median, quantiles
+
+for path in ("docs/evidence/p22-captured-a.json", "build/local-a.json"):
+    run = json.loads(Path(path).read_text())
+    rows = run["pairs"]
+    assert run["mission"] == "sensor-a-v1" and len(rows) == run["pair_count"] == 20
+    assert run["readings"] == 16384 and run["factor"] == 2
+    calls = run["calls_per_batch"]
+    checksum = sum((17*i + 2) % 100 + 2*calls for i in range(16384))
+    assert checksum == run["expected_checksum"]
+    for i, row in enumerate(rows):
+        assert row["first"] == ("original", "candidate")[i % 2]
+        assert row["original_checksum"] == row["candidate_checksum"] == checksum
+    print(path, calls, checksum)
+    a = [row["original_ns"] for row in rows]
+    b = [row["candidate_ns"] for row in rows]
+    stats = run["summary"]
+    for name, times in (("original_ns", a), ("candidate_ns", b)):
+        q1, mid, q3 = quantiles(times, method="inclusive")
+        assert (mid, q3 - q1) == (stats[name]["median"], stats[name]["iqr"])
+        print(name, "median and IQR in ms", mid / 1e6, (q3 - q1) / 1e6)
+    if min(a + b) > 0:
+        headline = median(a) / median(b)
+        paired = median(x / y for x, y in zip(a, b))
+        assert isclose(headline, stats["original_over_candidate"])
+        assert isclose(paired, stats["paired_ratios"]["median"])
+        print("ratio of medians, median of ratios", round(headline, 5), round(paired, 5))
+    else:
+        assert stats["original_over_candidate"] is stats["paired_ratios"] is None
+    print("reported flags", stats["flags"])
+PY
+```
+
+For the capture, check the figures below and the [independent test](../tests/test_benchmark.py). A new run may select a different call count. Compare within each run and retain its metadata. The browser continues to show only the reviewed capture. [P6.1 verification](evidence/p61-checks.md) records a second run with a different batch size. This measurement concerns compiled code. Neither runtime nor a prediction about speed contributes to the [delayed score](RESEARCH.md#recover-one-delayed-score).
+
 ### Captured observation
 
 [All 20 pairs and provenance](evidence/p22-captured-a.json) were captured at 19:22:53 UTC on 19 December 2026 on macOS 27.2 arm64 with Apple Clang 21.0.0, `-O2`. Each batch made 4,096 calls. The shortest lasted 3,366 reported clock ticks of 1,000 ns each. Every checksum was 135,028,708.

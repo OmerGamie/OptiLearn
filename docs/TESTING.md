@@ -138,6 +138,17 @@ For a live run follow [the protocol](RESEARCH.md). Confirm a saved browser resum
 
 The [evidence record](evidence/p42-checks.md) includes run commands, observed order, keyboard zoom, blocked requests and review checks. The capture command refreshes six synthetic views in a fresh temporary database. No external evaluation service is required.
 
+## Research package
+
+Use the [score reconstruction](RESEARCH.md#recover-one-delayed-score) and [timing worksheet](BENCHMARKS.md#check-the-raw-pairs) from the repository root. The former needs only the mixed example and locked Python environment. The latter can check the archived sample alone, or also check a local C run after `make benchmark`. No saved session or reviewer packet is required.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_report.py tests/test_benchmark.py
+.venv/bin/python -m optilearn.analysis --replay < docs/evidence/p43-synthetic-mixed.json | cmp - docs/evidence/p43-synthetic-mixed.json
+```
+
+The report test reconstructs the released cases, removes the worked resolution in memory and then removes one reviewer. Check the distinction between disputed and pending. The timing test pins both historical ratios while the live test accepts fresh timings and checks the statistics independently. See [P6.1 checks](evidence/p61-checks.md).
+
 ## Synthetic lecturer report
 
 After setup, exercise the [arithmetic and snapshot tests](../tests/test_report.py) and the [real browser downloads](../tests/test_report_browser.py).
