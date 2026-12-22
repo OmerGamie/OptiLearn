@@ -28,3 +28,10 @@ playwright-report/
 /docs/OPTILEARN.md
 /docs/NEXT.md
 /docs/STATUS.md
+
+# Personal downloads and offline review files outside the usual private folders
+optilearn-practice*.json
+optilearn-practice*.csv
+reviewer-*.json
+marks-*.json
+consensus.json

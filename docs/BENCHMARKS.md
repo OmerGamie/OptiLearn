@@ -4,7 +4,7 @@ The [captured demo](evidence/p22-captured-a.json) gives **no clear winner**. A i
 
 ## Reproduce a run
 
-From the project root after [setup](../README.md#run-locally), use a local C11 compiler named `cc` and Make. Close competing workloads if practical. Keep the raw report even when it is noisy.
+From the project root after [setup](../README.md#run-locally), use Make and a C11 compiler. The default is `cc`. To select one executable, use `make CC=gcc benchmark` or `make CC=clang benchmark`. This choice also controls the correctness runner, assembly, link and compiler metadata. Check `build/benchmark.json` for the actual compiler and target. Close competing workloads if practical. Keep the raw report even when it is noisy.
 
 ```sh
 make benchmark

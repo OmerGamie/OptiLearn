@@ -8,7 +8,7 @@ Can a calibration loop read a number once before the loop and still give the sam
 
 ## Run locally
 
-Use Python 3.11 or newer. Run commands from the project root. The verified environment uses CPython 3.11.4 on Apple Silicon. Setup downloads packages. The standalone practice demo then uses local resources only. It needs no compiler, external service, key or browser automation.
+Use Python 3.11 or newer. Run commands from the project root. The [release checks](docs/evidence/p52-checks.md) used Python 3.11 on macOS and Ubuntu, both arm64. Setup downloads packages. The standalone practice demo then uses local resources only. It needs no compiler, external service, key or browser automation.
 
 ```sh
 uv sync --frozen --python 3.11 --cache-dir .uv-cache
@@ -21,7 +21,7 @@ For pip in a fresh checkout, replace the sync command with the following two com
 
 ```sh
 python3.11 -m venv .venv
-.venv/bin/python -m pip install --only-binary=:all: -r requirements-dev.txt
+.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r requirements-dev.txt
 ```
 
 ## Enable native checks
@@ -59,7 +59,7 @@ make assessment
 .venv/bin/python -m pytest -q
 ```
 
-[Testing instructions](docs/TESTING.md) include `make sanitise`, reference-only checks, screenshot regeneration and platform limits.
+To reproduce the [Linux workflow](.github/workflows/ci.yml) locally, follow the [release checks](docs/TESTING.md#release-checks). Use `sh scripts/check-release.sh cc` for the default compiler. Run the fallback configuration in a separate unbuilt checkout.
 
 ## Practice questions
 

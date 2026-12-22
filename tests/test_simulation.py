@@ -169,7 +169,15 @@ def test_walk(page, width, height, monkeypatch):
 def test_server_isolation(page, monkeypatch):
     page.goto("/")
     free = page.locator(".lab").get_attribute("data-attempt")
-    page.goto("/simulation")
+    response = page.goto("/simulation")
+    assert response.headers["cache-control"] == "no-store"
+    cookies = page.context.cookies()
+    assert {c["name"] for c in cookies} == {"optilearn_practice", "optilearn_synthetic"}
+    assert len({c["value"] for c in cookies}) == 2
+    assert all(c["httpOnly"] and c["sameSite"] == "Strict" for c in cookies)
+    for path in ("/data/practice.sqlite3", "/data/synthetic-study.sqlite3",
+                 "/build/reviewer-one.json", "/build/marks-two.json", "/build/tutor-v1.json"):
+        assert page.request.get(path).status == 404
     post = page.request.post
     start = dict(confirm="synthetic-only", review=False)
     assert post("/simulation/start", data=start | {"condition": "targeted"}).status == 422

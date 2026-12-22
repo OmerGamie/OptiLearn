@@ -104,3 +104,12 @@
 | Keep C readable on phones | Shrink all code or control breaks | Insert visual breaks between function parameters on narrow displays. Keep source text and indentation intact. Code regions remain keyboard scrollable at smaller widths. |
 | Keep progress and recovery available while saving | Disable the whole page or separate status from the busy form | Move focus to a visible status outside the inert controls. Provide a recovery link after an uncertain save. Confirm state by reloading before repeating an assessment. |
 | Recheck accessibility offline | Ship an audit dependency or run a separate checker | Browser tests exercise semantics and block external traffic. The optional pinned axe script runs only in the test browser. Real assistive technology and user testing remain separate. |
+
+## 22 December 2026 · P5.2
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Distinguish actual compilers | Rely on the name cc or select the compiler throughout | Use one CC executable for all build steps and compare its identity with the manifest. Separate Linux jobs expose differences that aliases on the Mac conceal. |
+| Reproduce the locked setup | Maintain a second pin list or export the lock with hashes | Compare the pip export byte for byte using a pinned uv release. Updating the lock requires updating the larger export too. |
+| Prevent retained copies on reopen | Trust existing SQLite settings or restore private defaults | Both stores enforce owner-only file permissions on POSIX and require rollback journalling at startup. They keep separate files, schemas and permissions for saving text. This offers no protection against backups or another process running as the same user. |
+| Measure report reflow reliably | Delay by a fixed interval or wait for page load | Wait for report navigation and stylesheet loading before measuring. The original width and focus assertions remain in force. |

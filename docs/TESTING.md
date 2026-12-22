@@ -86,12 +86,29 @@ Check that a blank or whitespace-only reason blocks submission. Reload after com
 
 See the [P2.2 benchmark checks](evidence/p22-checks.md), [P2.1 native and fallback checks](evidence/p21-checks.md), [P1.3 run](evidence/p13-checks.md), [P1.2 run](evidence/p12-checks.md) and [Python trace](MISSIONS.md#reproduce-the-python-simulation). The [P1.1 run](evidence/p11-checks.md) records the earlier preview.
 
+## Release checks
+
+Use a fresh checkout and uv 0.11.13 to match the [workflow](../.github/workflows/ci.yml). On Linux install Make and the selected C11 compiler with ASan and UBSan runtimes. For a new Ubuntu host add `--with-deps` to the Playwright installation command. Setup needs network access. Run the following from the repository root.
+
+```sh
+uv sync --frozen --python 3.11 --cache-dir .uv-cache
+.venv/bin/python -m playwright install --only-shell chromium
+sh scripts/check-release.sh fallback
+sh scripts/check-release.sh cc
+```
+
+Run fallback first. It refuses a pre-existing `build/` directory and gives pytest only the virtual environment on PATH. This exercises practice without C or fitted weights, including the unavailable experimental selector. For a clean compiler comparison repeat setup in separate directories and replace `cc` with `gcc` and `clang` respectively. Check the identities printed by the tools. On macOS an executable named `gcc` can be Apple Clang.
+
+The [script](../scripts/check-release.sh) checks the lock, installed dependencies and exact hashed pip export with uv offline. Each native run builds both drivers and the item harness, runs the sanitiser suite, verifies compiler identity, trains the selector, generates synthetic fixtures, compares the evaluation and report with recorded evidence, checks report replay and runs the full suite. Expect zero skips with native builds. The CLI measures A during testing. Timing values are machine dependent and never used as a performance threshold.
+
+The workflow starts separate Ubuntu jobs on pull requests, pushes to main or manual dispatch. It grants read access to contents, leaves no checkout credential and uploads no artefacts. Local runs and workflow linting are recorded in the [release matrix](evidence/p52-checks.md). To verify offline operation independently, disconnect external networking after setup while keeping loopback available. `UV_OFFLINE` alone limits only uv.
+
 ## Updating dependencies
 
 After changing `pyproject.toml`, run `uv sync --cache-dir .uv-cache --python 3.11` and regenerate the pip export with the command below. Reinstall Chromium if Playwright changes. Recheck the locked environment and the pip fallback separately.
 
 ```sh
-uv export --cache-dir .uv-cache --frozen --no-hashes --no-emit-project --no-annotate --output-file requirements-dev.txt
+uv export --cache-dir .uv-cache --frozen --no-header --no-emit-project --no-annotate --output-file requirements-dev.txt
 ```
 
 ## Event history and exports

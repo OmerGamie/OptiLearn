@@ -1,0 +1,35 @@
+name: Release checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration: [gcc, clang, fallback]
+    env:
+      UV_CACHE_DIR: .uv-cache
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.11'
+      - name: Install locked dependencies and Chromium
+        run: |
+          python -m pip install uv==0.11.13
+          uv sync --frozen --python 3.11 --cache-dir .uv-cache
+          .venv/bin/python -m playwright install --with-deps --only-shell chromium
+      - name: Check the clean checkout
+        run: sh scripts/check-release.sh "${{ matrix.configuration }}"

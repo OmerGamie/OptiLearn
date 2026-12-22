@@ -8,6 +8,7 @@ import sqlite3
 from uuid import UUID, uuid4
 
 from . import tutor
+from .database import prepare_database
 from .events import Event, next_time, transitions
 from .missions import SENSOR_A, SENSOR_B
 from .practice import Action, Attempt, Conflict, Pair, Submit
@@ -98,15 +99,7 @@ class PracticeStore:
             yield db
 
     def initialise(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        if self.path.exists():
-            self.path.chmod(0o600)
-        else:
-            self.path.touch(mode=0o600)
-        # Avoid persistent WAL copies of withdrawn reasons.
-        with closing(sqlite3.connect(self.path)) as db:
-            if db.execute("PRAGMA journal_mode = DELETE").fetchone()[0] != "delete":
-                raise RuntimeError("Practice requires rollback journalling")
+        prepare_database(self.path)
         with self._transaction() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             if version == 0:

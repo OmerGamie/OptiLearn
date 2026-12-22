@@ -8,6 +8,7 @@ import sqlite3
 from uuid import uuid4
 
 from . import local_tutor, tutor
+from .database import prepare_database
 from .events import next_time
 from .missions import SENSOR_A, SENSOR_B
 from .practice import Action, Conflict, Submit
@@ -32,9 +33,7 @@ class StudyStore:
             yield db
 
     def initialise(self):
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        if not self.path.exists():
-            self.path.touch(mode=0o600)
+        prepare_database(self.path)
         with self.transaction() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
             if version == 1:

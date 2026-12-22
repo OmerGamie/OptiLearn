@@ -1,6 +1,7 @@
 """Developer-only build. Assemble the exact listing retained for inspection."""
 
 import json
+import os
 import subprocess
 
 from .benchmark import BUILD, identifiers
@@ -8,7 +9,7 @@ from .benchmark import BUILD, identifiers
 
 def cc(*args: str) -> str:
     return subprocess.run(
-        ["cc", *args], check=True, stdout=subprocess.PIPE, text=True, timeout=30
+        [os.environ.get("CC", "cc"), *args], check=True, stdout=subprocess.PIPE, text=True, timeout=30
     ).stdout.strip()
 
 
