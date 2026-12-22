@@ -122,3 +122,10 @@
 | Interpret review evidence consistently | Treat a submitted mark as final or require two independent originals | Preserve the existing two-reviewer rule and distinguish disputed, pending and unavailable marks. Fewer fictional pairs qualify, and the worksheet shows how exclusions affect interpretation. |
 | Separate three comparisons | Collapse results into a single success measure or preserve their units | Report synthetic label selection, unaided score arithmetic and C timing separately. The offline rules comparator differs from the proposed fixed-reflection control. |
 | Check reproducibility without reading private data | Reuse saved runs or work from published synthetic rows and a local A run | Recompute from the mixed example and raw time pairs. Fresh timings stay local and no hardware-dependent ranking is required. |
+
+## 22 December 2026 · P6.2
+
+| Problem | Alternatives | Decision and trade-off |
+| --- | --- | --- |
+| Deliver the exact reviewed files while changes remain local | Package the directory, archive the last commit or list the source files explicitly | Use the tracked path list plus three named additions and verify each file against its working copy. The ZIP excludes private material and Git history. A checksum beside it detects corruption but cannot establish authorship. |
+| Present the prototype in three minutes | Require C or rehearse both supported paths | Show the historical plot only after native agreement. In fallback, use the same pause to explain why timing is unavailable. The script checks pacing with invented inputs. Human completion time is unknown. |

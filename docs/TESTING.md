@@ -76,7 +76,7 @@ Start [the server](../README.md#run-locally) on 8003. In another terminal at the
 .venv/bin/python tests/walkthrough.py 8003
 ```
 
-The separate [script](../tests/walkthrough.py) opens a fresh Chromium context, pauses for reading, types synthetic explanations with a delay and prints elapsed seconds for each checkpoint. It exercises the normal practice database and resets its own pair. A fresh row remains. This checks a proposed presentation schedule, without timing any people or C code. Use the [walkthrough](../README.md#three-minute-standalone-demo) for a live demo.
+The separate [script](../tests/walkthrough.py) opens a fresh Chromium context, pauses for reading, types synthetic explanations with a delay and prints elapsed seconds for each checkpoint. It checks the identical listings, A’s compiler evidence or unavailable timing, B’s accidental match and first difference, and a reset to a new unanswered A. It exercises the normal practice database and resets its own pair. A fresh row remains. This checks a proposed presentation schedule, without timing any people or C code. Use the [walkthrough](../README.md#three-minute-standalone-demo) for a live demo.
 
 ## Inspect the actual screen
 
@@ -88,7 +88,9 @@ See the [P2.2 benchmark checks](evidence/p22-checks.md), [P2.1 native and fallba
 
 ## Release checks
 
-Use a fresh checkout and uv 0.11.13 to match the [workflow](../.github/workflows/ci.yml). On Linux install Make and the selected C11 compiler with ASan and UBSan runtimes. For a new Ubuntu host add `--with-deps` to the Playwright installation command. Setup needs network access. Run the following from the repository root.
+For a source ZIP, [verify the checksum and extract it](REVIEW.md#verify-the-source-package) first. [Release tests](../tests/test_release.py) check relative document links, local heading targets and Chromium decoding of every evidence PNG. Run `.venv/bin/python -m pytest -q tests/test_release.py` after browser setup to repeat just these checks. External references need a separate check. See [local results](evidence/p62-checks.md).
+
+Use a fresh extraction or checkout and uv 0.11.13 to match the [workflow](../.github/workflows/ci.yml). On Linux install Make and the selected C11 compiler with ASan and UBSan runtimes. For a new Ubuntu host add `--with-deps` to the Playwright installation command. Setup needs network access. Run the following from the repository root.
 
 ```sh
 uv sync --frozen --python 3.11 --cache-dir .uv-cache
