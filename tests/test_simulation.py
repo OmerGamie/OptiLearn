@@ -14,7 +14,7 @@ from test_mission import ROOT, browser, check_width, origin, page
 pytestmark = pytest.mark.browser
 
 
-def walk(page, width, height, *, keyboard=False, capture=False):
+def walk(page, width, height, *, keyboard=False, capture=False, inspect=None):
     page.set_viewport_size(dict(width=width, height=height))
     loc = page.locator
     press = page.keyboard.press
@@ -69,6 +69,8 @@ def walk(page, width, height, *, keyboard=False, capture=False):
             for secret in ("#engine", "#benchmark", "#tutor-prompt", ".trace", "#guide-open", ".history"):
                 expect(loc(secret)).to_have_count(0)
             check_width(page)
+            if inspect and index == 1:
+                inspect(phase)
             if index == 1 and (phase, width) in (("baseline", 1440), ("delayed", 390)):
                 shot(phase)
             hit("[name=decision][value=Safe]", radio=True)
@@ -77,6 +79,8 @@ def walk(page, width, height, *, keyboard=False, capture=False):
 
     page.goto("/simulation")
     expect(loc("#start")).to_be_visible()
+    if inspect:
+        inspect("welcome")
     hit("[name=review]", radio=True)
     hit("#start button", navigate=True)
     assess("baseline")
@@ -133,6 +137,8 @@ def walk(page, width, height, *, keyboard=False, capture=False):
     hit("[data-control=day20]", navigate=True)
     expect(loc("h1")).to_have_text("Day 20 of 21")
     expect(loc("[data-control=follow]")).to_have_count(0)
+    if inspect:
+        inspect("clock")
     if width == 1024:
         shot("clock")
     page.reload()
@@ -163,7 +169,15 @@ def test_walk(page, width, height, monkeypatch):
 def test_server_isolation(page, monkeypatch):
     page.goto("/")
     free = page.locator(".lab").get_attribute("data-attempt")
-    page.goto("/simulation")
+    response = page.goto("/simulation")
+    assert response.headers["cache-control"] == "no-store"
+    cookies = page.context.cookies()
+    assert {c["name"] for c in cookies} == {"optilearn_practice", "optilearn_synthetic"}
+    assert len({c["value"] for c in cookies}) == 2
+    assert all(c["httpOnly"] and c["sameSite"] == "Strict" for c in cookies)
+    for path in ("/data/practice.sqlite3", "/data/synthetic-study.sqlite3",
+                 "/build/reviewer-one.json", "/build/marks-two.json", "/build/tutor-v1.json"):
+        assert page.request.get(path).status == 404
     post = page.request.post
     start = dict(confirm="synthetic-only", review=False)
     assert post("/simulation/start", data=start | {"condition": "targeted"}).status == 422

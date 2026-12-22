@@ -834,7 +834,7 @@ def test_tutor_practice(page, width, height):
                                           "Safe for every", "Captured demo", "cell-v1", "rules-v1"))
     prompt = page.locator("#tutor-prompt")
     expect(prompt).to_have_text(tutor.BANK["pointer"].text)
-    expect(page.locator("#question")).to_have_attribute("aria-describedby", "tutor-prompt")
+    expect(page.locator("#question")).to_have_attribute("aria-describedby", "progress tutor-prompt")
     expect(page.locator("#first")).to_contain_text("Unsafe")
     capture("review")
     page.reload()
@@ -970,7 +970,10 @@ def inspect_local_tutor(page, width, height, *, missing=False):
     expect(prompt).to_have_text(tutor.BANK[topic].text)
     expect(note).to_contain_text("synthetic examples")
     expect(note).to_contain_text("unavailable" if missing else "can misread")
-    expect(page.locator("#question")).to_have_attribute("aria-describedby", "selector-note tutor-prompt")
+    expect(page.locator("#question")).to_have_attribute("aria-describedby", "progress selector-note tutor-prompt")
+    expect(page.locator("#question")).to_have_accessible_description(
+        f"Step 2 of 4 {note.inner_text()} {prompt.inner_text()}"
+    )
     assert [q for q in tutor.BANK.values() if q.text in payload] == [tutor.BANK[topic]]
     for private in (reason, "Correct decision", "First difference", "Safe for every", "Python reference trace",
                     "Captured demo", "tfidf-softmax", "model_info", "fallback_reason", "cell-v1"):
@@ -1094,7 +1097,7 @@ def test_data_controls(page, width, height, monkeypatch):
     press("Enter")
     expect(page.locator("#selector-note")).to_contain_text("synthetic")
     page.reload()
-    expect(page.locator("#first .reason")).to_have_text("Reason cleared on reload.")
+    expect(page.locator("#first .reason")).to_have_text("Hidden after reload. Your export still includes any saved reasons.")
     page.locator("#edit").click()
     page.locator("[value=Safe]").check()
     page.locator("#reason").fill("+test-revised")
@@ -1123,6 +1126,7 @@ def test_data_controls(page, width, height, monkeypatch):
     assert cells[2]["reason_json"] == 'text:"+test-revised"'
     panel.locator("#permission").click()
     expect(page.locator("#saving-state")).to_have_text("Off")
+    expect(page.locator("#first .reason")).to_have_text("Reason cleared on reload.")
     for fmt in ("json", "csv"):
         redacted = download(fmt)
         assert "test-marker" not in redacted and "test-revised" not in redacted

@@ -67,6 +67,8 @@ def test_keyboard_and_table_reflow(page, width, height):
     page.set_viewport_size(dict(width=width, height=height))
     page.goto("/")
     page.get_by_role("link", name="Synthetic lecturer report").click()
+    # Navigation can commit before report.css is applied at narrow widths.
+    page.wait_for_url("**/report", wait_until="load")
     check_width(page)
     for element in page.locator("a, summary").all():
         page.keyboard.press("Tab")

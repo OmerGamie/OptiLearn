@@ -20,6 +20,15 @@ function showPermission() {
     panel.querySelector("#saving-state").textContent = saving ? "On" : "Off";
     permission.textContent = saving ? "Stop saving and erase saved reasons" : "Save future reasons for this pair";
   }
+  for (const text of lab.querySelectorAll("[data-reason]")) {
+    const reason = reasons.get(text.dataset.reason);
+    if (reason) text.textContent = reason;
+    else {
+      text.textContent = saving
+        ? "Hidden after reload. Your export still includes any saved reasons."
+        : "Reason cleared on reload.";
+    }
+  }
   const hint = lab.querySelector("#reason-saving");
   if (hint) hint.textContent = saving ? "Your export will include this reason." : "Reason clears on reload.";
 }
@@ -27,6 +36,8 @@ function showPermission() {
 async function manage(path, fields) {
   if (pending) return;
   pending = true;
+  const reload = panel.querySelector("#data-reload");
+  reload.hidden = true;
   notice.textContent = "Working…";
   try {
     const response = await fetch("/practice/" + path, {
@@ -54,7 +65,9 @@ async function manage(path, fields) {
       notice.textContent = "Download requested.";
     }
   } catch {
-    notice.textContent = "Couldn’t confirm this action. Reload the page to check your data.";
+    notice.textContent = "Couldn’t confirm this action. Reload to check your settings and saved step.";
+    reload.hidden = false;
+    if (panel.open) reload.focus();
   } finally {
     pending = false;
   }
@@ -88,13 +101,20 @@ function updateTrace() {
   const index = Number(example.querySelector(":checked")?.value ?? 0);
   example.querySelectorAll(".iteration").forEach((step, i) => step.hidden = i !== index);
   const active = example.querySelector(".iteration:not([hidden])") ?? example.querySelector(".dependency");
-  lab.querySelector("#trace-update").textContent = active.innerText + " " + example.querySelector(".outputs").innerText;
+  // Announce the change once. Full read/write details remain available below the controls.
+  const heading = active.querySelector("h3")?.textContent;
+  const explanation = active.querySelector(".dependency") ?? active;
+  lab.querySelector("#trace-update").textContent = [heading, explanation.innerText.trim(),
+    example.querySelector(".outputs").innerText].filter(Boolean).join(" ");
 }
 
 function activate() {
+  const mode = document.querySelector(".sim-banner") ? "Synthetic practice" : "Practice";
+  const mission = document.querySelector("#mission-step").firstChild.textContent.trim();
+  document.title = [lab.querySelector("#question").textContent.trim(), mission, mode, "OptiLearn"].join(" · ");
   showPermission();
   lab.querySelector("#data-open")?.addEventListener("click", () => {
-    notice.textContent = "";
+    if (!pending && panel.querySelector("#data-reload").hidden) notice.textContent = "";
     remove.hidden = false;
     confirmation.hidden = true;
     panel.showModal();
@@ -109,11 +129,6 @@ function activate() {
     lab.querySelector("#text-view").classList.toggle("visually-hidden", !diagram.hidden);
     toggle.textContent = diagram.hidden ? "Diagram view" : "Text view";
   });
-
-  for (const text of lab.querySelectorAll("[data-reason]")) {
-    const reason = reasons.get(text.dataset.reason);
-    if (reason) text.textContent = reason;
-  }
 
   const edit = lab.querySelector("#edit");
   const revision = lab.querySelector("#revision");
@@ -170,8 +185,9 @@ async function submit(event) {
   const controls = lab.querySelector("#controls");
   pending = true;
   error.hidden = true;
-  controls.inert = true;
   status.textContent = "Saving your step…";
+  status.focus({preventScroll: true});
+  controls.inert = true;
   try {
     const response = await fetch(practiceUrl, {
       method: "POST",
@@ -210,6 +226,7 @@ async function submit(event) {
     error.hidden = false;
     controls.inert = false;
     event.submitter.focus();
+    error.scrollIntoView({block: "nearest"});
   } finally {
     pending = false;
     controls.inert = false;

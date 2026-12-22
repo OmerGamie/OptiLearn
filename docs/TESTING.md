@@ -86,12 +86,29 @@ Check that a blank or whitespace-only reason blocks submission. Reload after com
 
 See the [P2.2 benchmark checks](evidence/p22-checks.md), [P2.1 native and fallback checks](evidence/p21-checks.md), [P1.3 run](evidence/p13-checks.md), [P1.2 run](evidence/p12-checks.md) and [Python trace](MISSIONS.md#reproduce-the-python-simulation). The [P1.1 run](evidence/p11-checks.md) records the earlier preview.
 
+## Release checks
+
+Use a fresh checkout and uv 0.11.13 to match the [workflow](../.github/workflows/ci.yml). On Linux install Make and the selected C11 compiler with ASan and UBSan runtimes. For a new Ubuntu host add `--with-deps` to the Playwright installation command. Setup needs network access. Run the following from the repository root.
+
+```sh
+uv sync --frozen --python 3.11 --cache-dir .uv-cache
+.venv/bin/python -m playwright install --only-shell chromium
+sh scripts/check-release.sh fallback
+sh scripts/check-release.sh cc
+```
+
+Run fallback first. It refuses a pre-existing `build/` directory and gives pytest only the virtual environment on PATH. This exercises practice without C or fitted weights, including the unavailable experimental selector. For a clean compiler comparison repeat setup in separate directories and replace `cc` with `gcc` and `clang` respectively. Check the identities printed by the tools. On macOS an executable named `gcc` can be Apple Clang.
+
+The [script](../scripts/check-release.sh) checks the lock, installed dependencies and exact hashed pip export with uv offline. Each native run builds both drivers and the item harness, runs the sanitiser suite, verifies compiler identity, trains the selector, generates synthetic fixtures, compares the evaluation and report with recorded evidence, checks report replay and runs the full suite. Expect zero skips with native builds. The CLI measures A during testing. Timing values are machine dependent and never used as a performance threshold.
+
+The workflow starts separate Ubuntu jobs on pull requests, pushes to main or manual dispatch. It grants read access to contents, leaves no checkout credential and uploads no artefacts. Local runs and workflow linting are recorded in the [release matrix](evidence/p52-checks.md). To verify offline operation independently, disconnect external networking after setup while keeping loopback available. `UV_OFFLINE` alone limits only uv.
+
 ## Updating dependencies
 
 After changing `pyproject.toml`, run `uv sync --cache-dir .uv-cache --python 3.11` and regenerate the pip export with the command below. Reinstall Chromium if Playwright changes. Recheck the locked environment and the pip fallback separately.
 
 ```sh
-uv export --cache-dir .uv-cache --frozen --no-hashes --no-emit-project --no-annotate --output-file requirements-dev.txt
+uv export --cache-dir .uv-cache --frozen --no-header --no-emit-project --no-annotate --output-file requirements-dev.txt
 ```
 
 ## Event history and exports
@@ -136,3 +153,22 @@ The first comparison regenerates the fictional rows. The second validates and re
 Open [the report](http://127.0.0.1:8003/report) on a running server outside an active rehearsal. Tab through the cohort links, download and disclosures. Check both tables inside the form breakdown, empty means and keyboard focus. Download each JSON and compare its summary against the tables. An active simulation should return HTTP 403 on both report routes.
 
 For a separate offline aggregate of an existing, synthetic-only rehearsal file use `.venv/bin/python -m optilearn.analysis --study data/synthetic-study.sqlite3`. Keep the output private. This optional command requires the version 1 study schema. Tests use disposable databases. The browser has no access to local aggregate results.
+
+## Design and accessibility
+
+Run the [journey and recovery tests](../tests/test_accessibility.py) with Playwright installed. They use a temporary database and a real loopback server. The three journeys intercept requests and reject destinations outside the local origin. Exercise both missions, the report, empty data, all eight unaided items and the simulated clock. Other tests examine the accessibility tree, forced colours, a missing module, denied saves, a lost reply, long input and the numerical alternative to the timing plot.
+
+```sh
+.venv/bin/python -m pytest -q tests/test_accessibility.py
+```
+
+For the additional automated scan, install the checker once under ignored build storage. The app and normal suite need no npm installation. The browser loads the local script before each navigation. This command also saves full-page captures under `build/p51-after/`.
+
+```sh
+npm install --prefix build/p51-audit --no-save --ignore-scripts --no-audit --no-fund axe-core@4.10.3
+OPTILEARN_AXE=build/p51-audit/node_modules/axe-core/axe.min.js OPTILEARN_CAPTURE=p51 .venv/bin/python -m pytest -q tests/test_accessibility.py -k local_journey
+```
+
+For manual inspection start the [local lab](../README.md#run-locally). Check 1440×900, 1024×768 and 390×844, then use a real 200% browser zoom at 1440×900. Enable reduced motion. Tab through the pointer guide, memory view, prediction and revision. Use arrow keys for radio groups, Enter for actions and Escape for dialogues. Inspect the checked A quartiles, first different B write and final rule. Check the same pages without native builds. In a disposable synthetic session visit the report before starting the dry run, expand both sections, and repeat with the empty example. Rehearse both visits by keyboard. Check that saving, recovery and the active step are understandable without colour.
+
+See [observations and limits](evidence/p51-checks.md). Browser accessibility snapshots describe semantics. They cannot verify how a particular screen reader speaks or how a learner experiences the activity.

@@ -13,7 +13,7 @@
       <p>{{ "Correct decision" if saved.final.prediction == correct else "Evidence resolves your doubt" if saved.final.prediction == "Unsure" else "Revisit this decision" }}</p>
     </div>
     <details class="review">
-      <summary>Review predictions {{ icon("down") }}</summary>
+      <summary>Review predictions<span class="visually-hidden"> for Mission {{ letter }}</span> {{ icon("down") }}</summary>
       {{ summary("First prediction", saved.first.answer, "first", saved.id, overview=true) }}
       {% if saved.revision != "keep" %}
       {{ summary("Revised prediction", saved.final, "revised", saved.id, overview=true) }}

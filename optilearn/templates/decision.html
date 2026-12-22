@@ -34,7 +34,7 @@
   {% elif not answer %}
   The reflection question is fixed.
   {% endif %}
-  Choices and question details save locally. <span id="reason-saving"></span>
+  Choices and question details stay local. <span id="reason-saving"></span>
 </p>
 {% endmacro %}
 
@@ -46,10 +46,11 @@
   {% if results %}{% set title = "Your rule" %}{% endif %}
   <div class="row">
     <h2 class="eyebrow" id="question" tabindex="-1"
-        {% if question %}aria-describedby="{% if attempt.model_info %}selector-note {% endif %}tutor-prompt"{% endif %}>{{ icon("target") }} {{ title }}</h2>
+        aria-describedby="progress{% if question %} {% if attempt.model_info %}selector-note {% endif %}tutor-prompt{% endif %}">{{ icon("target") }} {{ title }}</h2>
     <span id="progress">Step {{ number }} of 4</span>
   </div>
-  <p id="loading" role="status">Loading controls… If they don’t appear, check that JavaScript is enabled and <a href="/">reload</a>.</p>
+  <div class="steps" aria-hidden="true">{% for step in range(1,5) %}<span{% if step <= number %} class="reached"{% endif %}></span>{% endfor %}</div>
+  <p id="loading" role="status">Loading controls… If they don’t appear, check that JavaScript is enabled and <a href="{{ '/simulation' if simulation else '/' }}">reload</a>.</p>
   <div id="controls" hidden>
     {% if results %}
     {% if attempt.reflected %}
@@ -66,7 +67,7 @@
     </form>
     {% endif %}
     <h3>What about speed?</h3>
-    <p>A compiler may already optimise A. We withhold a speed comparison for B because it changes the result.</p>
+    <p>A compiler may already optimise A. We withhold a speed comparison for B because it can change the result.</p>
     {% elif stage == "predict" %}
     <form id="choice" autocomplete="off">
       {{ answer_fields(none) }}
@@ -135,6 +136,6 @@
     <button type="button" id="data-open" aria-haspopup="dialog">{{ icon("lock") }} Privacy and exports</button>
     {% endif %}
   </div>
-  <p id="status" role="status"></p>
+  <p id="status" tabindex="-1" role="status" aria-atomic="true"></p>
   <p id="error" role="alert" hidden><span></span> <a href="{{ '/simulation' if simulation else '/' }}">Reload saved step</a></p>
 </section>

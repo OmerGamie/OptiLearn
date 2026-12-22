@@ -19,7 +19,7 @@ An opaque, random HTTP-only SameSite Strict session cookie lets this browser res
 
 The application keeps the current pair until reset or deletion. There is no background expiry. Clearing the cookie first can leave unreachable records. Delete before closing a shared session. To remove **all** practice data administratively, stop the server and remove `data/practice.sqlite3` and its SQLite sidecars. This affects every local browser. Manage downloaded files and backups separately.
 
-The database is local, owner-only on the tested Mac and unencrypted. SQLite uses rollback journals in DELETE mode and secure deletion on each application connection. Withdrawal sets the separate reason column to null. [Tests](../tests/test_events.py) scan the database and remaining sidecars for synthetic markers. The checks cover application storage after commit. They cannot establish forensic erasure from the filesystem, snapshots, process memory or other software.
+The practice and synthetic databases are separate local, unencrypted files. On the tested macOS and Ubuntu systems, [startup](../optilearn/database.py) sets owner-only permissions (`0600`) and requires rollback journals in DELETE mode, including on [reopening an existing file](../tests/test_database.py). Store transactions enable SQLite secure deletion. Withdrawal sets the separate reason column to null. [Tests](../tests/test_events.py) scan the database and remaining sidecars for synthetic markers. The checks cover application storage after commit. They cannot establish forensic erasure from the filesystem, snapshots, process memory or other software.
 
 ## Storage and migration
 
